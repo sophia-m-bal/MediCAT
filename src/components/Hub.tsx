@@ -1,0 +1,322 @@
+import { useState } from 'react';
+import { miniGames } from '../data/hubContent';
+
+interface Theme {
+  bg: string; boxDark: string; boxDarkText: string; boxDarkAccent: string;
+  boxLight: string; title: string; headline: string; text: string;
+  accentText: string; accentBg: string; accentBadge: string;
+}
+
+interface Props {
+  t: Theme;
+  displayName: string;
+  topic: string;
+  category: string;
+  themeName: string;
+  pointsEarned: number;
+  researchCredits: number;
+  onPlayToday: () => void;
+}
+
+type View = 'dashboard' | 'pulse' | 'culture' | 'compass' | 'sims';
+
+const GOLD = '#D4AF37';
+
+const NAV: { id: View; label: string; icon: string }[] = [
+  { id: 'dashboard', label: 'Dashboard', icon: '🏥' },
+  { id: 'pulse', label: 'The Global Pulse', icon: '🌍' },
+  { id: 'culture', label: 'Culture & Society', icon: '🎭' },
+  { id: 'compass', label: 'The Human Compass', icon: '🧭' },
+  { id: 'sims', label: 'Clinical Simulations', icon: '🎮' },
+];
+
+export default function Hub({ t, displayName, topic, category, themeName, pointsEarned, researchCredits, onPlayToday }: Props) {
+  const [view, setView] = useState<View>('dashboard');
+
+  const Card = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
+    <div className={`backdrop-blur-md p-8 rounded-[2rem] shadow-xl ${t.boxLight} ${className}`}>{children}</div>
+  );
+  const SectionTitle = ({ children }: { children: React.ReactNode }) => (
+    <h3 className={`text-2xl font-black mb-5 ${t.title}`}>{children}</h3>
+  );
+  const Placeholder = ({ label }: { label: string }) => (
+    <div className={`rounded-2xl border-2 border-dashed p-6 text-center ${t.boxDark}`} style={{ borderColor: `${GOLD}66` }}>
+      <span className={`text-sm font-semibold uppercase tracking-widest ${t.boxDarkText}`}>{label}</span>
+    </div>
+  );
+
+  return (
+    <div>
+      {/* ── Top navigation bar (floating glassmorphism) ─────────────────────── */}
+      <nav className="sticky top-0 z-40 px-3 pt-3">
+        <div className={`mx-auto max-w-6xl flex items-center gap-2 overflow-x-auto rounded-2xl px-3 py-2.5 backdrop-blur-xl shadow-lg border ${t.boxLight}`} style={{ borderColor: `${GOLD}4D` }}>
+          <span className={`px-3 font-serif text-xl font-bold ${t.title} shrink-0`}>MediCAT</span>
+          <div className="flex items-center gap-1">
+            {NAV.map((n) => {
+              const active = view === n.id;
+              return (
+                <button
+                  key={n.id}
+                  onClick={() => setView(n.id)}
+                  className={`shrink-0 rounded-xl px-4 py-2 text-sm font-bold transition-all ${
+                    active ? 'text-[#0C0D0E] shadow-md' : `${t.text} hover:bg-black/5`
+                  }`}
+                  style={active ? { backgroundColor: GOLD } : undefined}
+                >
+                  <span className="mr-1.5">{n.icon}</span>
+                  <span className="hidden sm:inline">{n.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </nav>
+
+      <main className="max-w-6xl mx-auto p-4 py-8 md:py-10">
+
+        {/* ── DASHBOARD (Post-Rounds) ──────────────────────────────────────── */}
+        {view === 'dashboard' && (
+          <div className="space-y-8">
+            {/* Welcome banner */}
+            <div>
+              <p className="text-sm font-black uppercase tracking-[0.2em]" style={{ color: GOLD }}>Rotation Complete</p>
+              <h1 className={`text-5xl font-black tracking-tighter ${t.title}`}>
+                Welcome back, {displayName || 'Doctor'}.
+              </h1>
+              <p className={`mt-2 text-lg font-light ${t.text}`}>Your rounds are done — the rest of the clinic is open.</p>
+            </div>
+
+            {/* Today's File summary */}
+            <div className={`rounded-[2.5rem] p-8 md:p-10 shadow-2xl border-2 ${t.boxLight}`} style={{ borderColor: `${GOLD}80` }}>
+              <div className="flex items-center gap-2 mb-4">
+                <span className="text-xl">📁</span>
+                <span className="text-xs font-black uppercase tracking-[0.2em]" style={{ color: '#B8942A' }}>Today's File</span>
+              </div>
+              <h2 className={`text-4xl font-black mb-2 ${t.title}`}>{topic}</h2>
+              <p className={`text-sm font-semibold uppercase tracking-widest mb-8 ${t.headline}`}>{themeName} · {category}</p>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className={`rounded-2xl p-6 text-center ${t.boxDark}`}>
+                  <div className="text-4xl font-black" style={{ color: GOLD }}>+{pointsEarned}</div>
+                  <div className={`text-xs uppercase tracking-widest mt-1 ${t.boxDarkText}`}>⚡ Diagnostic Points</div>
+                </div>
+                <div className={`rounded-2xl p-6 text-center ${t.boxDark}`}>
+                  <div className="text-4xl font-black" style={{ color: GOLD }}>{researchCredits}</div>
+                  <div className={`text-xs uppercase tracking-widest mt-1 ${t.boxDarkText}`}>🔬 Research Credits</div>
+                </div>
+              </div>
+
+              <button onClick={onPlayToday}
+                className={`mt-6 text-sm font-bold underline underline-offset-4 ${t.accentText} hover:opacity-80`}>
+                ← Back to today's briefing
+              </button>
+            </div>
+
+            {/* Quick access widgets */}
+            <div>
+              <h3 className={`text-sm font-bold uppercase tracking-widest mb-4 ${t.headline}`}>Inside the clinic today</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {[
+                  { icon: '🗺️', title: 'Epidemiology Map', teaser: 'See how today\'s condition spreads worldwide.', to: 'pulse' as View },
+                  { icon: '⚖️', title: 'This Week\'s Dilemma', teaser: 'Weigh in on today\'s moral dilemma poll.', to: 'culture' as View },
+                  { icon: '💊', title: 'Treatment Lab', teaser: 'Choose the drug, route, and dose. Watch vitals react.', to: 'sims' as View },
+                ].map((w) => (
+                  <button key={w.title} onClick={() => setView(w.to)}
+                    className={`text-left p-6 rounded-[2rem] shadow-xl transition-all hover:-translate-y-1 ${t.boxDark}`}>
+                    <div className="text-3xl mb-3">{w.icon}</div>
+                    <h4 className="font-black text-white mb-1">{w.title}</h4>
+                    <p className={`text-sm ${t.boxDarkText}`}>{w.teaser}</p>
+                    <span className="mt-3 inline-block text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>Open →</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── THE GLOBAL PULSE (timeline / newsfeed) ───────────────────────── */}
+        {view === 'pulse' && (
+          <div className="space-y-6">
+            <h1 className={`text-4xl font-black tracking-tighter ${t.title}`}>🌍 The Global Pulse</h1>
+
+            {/* Today's Spotlight */}
+            <div className={`rounded-[2.5rem] p-8 shadow-2xl border-2 ${t.boxLight}`} style={{ borderColor: `${GOLD}80` }}>
+              <span className="text-xs font-black uppercase tracking-[0.2em]" style={{ color: '#B8942A' }}>Today's Spotlight</span>
+              <h2 className={`text-3xl font-black mt-1 mb-6 ${t.title}`}>{topic}</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Placeholder label="📡 Live research feed" />
+                <Placeholder label="🗺️ Interactive heatmap" />
+                <Placeholder label="👩‍🔬 Researcher profiles" />
+                <Placeholder label="📊 Case counts" />
+              </div>
+            </div>
+
+            {/* Archive */}
+            <Card>
+              <SectionTitle>The Archive</SectionTitle>
+              <p className={`text-sm mb-5 ${t.text} opacity-70`}>Scroll back through this month's earlier rotations.</p>
+              <Archive t={t} />
+            </Card>
+          </div>
+        )}
+
+        {/* ── CULTURE & SOCIETY ────────────────────────────────────────────── */}
+        {view === 'culture' && (
+          <div className="space-y-6">
+            <h1 className={`text-4xl font-black tracking-tighter ${t.title}`}>🎭 Culture & Society</h1>
+
+            <div className={`rounded-[2.5rem] p-8 shadow-2xl border-2 ${t.boxLight}`} style={{ borderColor: `${GOLD}80` }}>
+              <span className="text-xs font-black uppercase tracking-[0.2em]" style={{ color: '#B8942A' }}>Today · {topic}</span>
+              <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Placeholder label="🎬 Media & film picks" />
+                <Placeholder label="⭐ Famous faces" />
+              </div>
+            </div>
+
+            <Card>
+              <SectionTitle>⚖️ The Ethics Lab</SectionTitle>
+              <EthicsPoll t={t} />
+            </Card>
+
+            <Card>
+              <SectionTitle>The Archive</SectionTitle>
+              <Archive t={t} />
+            </Card>
+          </div>
+        )}
+
+        {/* ── THE HUMAN COMPASS ────────────────────────────────────────────── */}
+        {view === 'compass' && (
+          <div className="space-y-6">
+            <h1 className={`text-4xl font-black tracking-tighter ${t.title}`}>🧭 The Human Compass</h1>
+            <Card>
+              <SectionTitle>🏠 Daily Management</SectionTitle>
+              <Placeholder label="Actionable tips for living with today's condition" />
+            </Card>
+            <Card>
+              <SectionTitle>💚 The Caregiver's Corner</SectionTitle>
+              <Placeholder label="Mental-health resources & burnout support" />
+            </Card>
+            <Card>
+              <SectionTitle>📍 Facility Finder</SectionTitle>
+              <div className="flex gap-2 mb-4">
+                <input placeholder="Enter a ZIP code"
+                  className={`flex-1 rounded-xl bg-white/50 backdrop-blur border-2 border-white/70 px-4 py-3 text-[#0C0D0E] placeholder-[#0C0D0E]/40 focus:outline-none`}
+                  style={{ borderColor: undefined }}
+                  onFocus={(e) => (e.currentTarget.style.borderColor = GOLD)}
+                  onBlur={(e) => (e.currentTarget.style.borderColor = '')}
+                />
+                <button className="rounded-xl px-5 py-3 font-bold text-[#0C0D0E]" style={{ backgroundColor: GOLD }}>Find</button>
+              </div>
+              <div className={`h-48 rounded-2xl flex items-center justify-center ${t.boxDark}`}>
+                <span className={`text-sm ${t.boxDarkText}`}>🗺️ Map integration coming soon</span>
+              </div>
+            </Card>
+          </div>
+        )}
+
+        {/* ── CLINICAL SIMULATIONS (the arcade) ────────────────────────────── */}
+        {view === 'sims' && (
+          <div className="space-y-8">
+            <h1 className={`text-4xl font-black tracking-tighter ${t.title}`}>🎮 Clinical Simulations</h1>
+            <p className={`-mt-4 text-lg font-light ${t.text}`}>Step through a door to enter a clinic.</p>
+
+            <div>
+              <h3 className={`text-sm font-bold uppercase tracking-widest mb-4 ${t.headline}`}>🕹️ The Game Room</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {miniGames.map((g) => <Door key={g.title} t={t} icon={g.icon} title={g.title} desc={g.description} />)}
+              </div>
+            </div>
+
+            <div>
+              <h3 className={`text-sm font-bold uppercase tracking-widest mb-4 ${t.headline}`}>🏥 Specialized Clinics</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Door t={t} icon="🧠" title="The MRI Game" desc="Match brain scans to the symptoms that produced them." />
+                <Door t={t} icon="💉" title="The Medicine Game" desc="Match pharmacology classes to their side effects." />
+              </div>
+            </div>
+
+            <div>
+              <h3 className={`text-sm font-bold uppercase tracking-widest mb-4 ${t.headline}`}>⚗️ The Treatment Lab</h3>
+              <Door t={t} icon="💊" title="Enter the Treatment Lab" wide
+                desc="Read the patient's vitals on the monitor, open Curis's satchel, and pick the drug, route, and dose — watch the vitals react in real time." />
+            </div>
+          </div>
+        )}
+
+      </main>
+    </div>
+  );
+}
+
+// ── A "clinical door" tile for the Simulations arcade ──────────────────────
+function Door({ t, icon, title, desc, wide }: { t: Theme; icon: string; title: string; desc: string; wide?: boolean }) {
+  return (
+    <div className={`p-6 rounded-[2rem] shadow-xl relative ${t.boxDark} ${wide ? 'md:p-8' : ''}`}>
+      <div className="text-3xl mb-2">{icon}</div>
+      <h4 className="font-black text-white">{title}</h4>
+      <p className={`text-sm mt-1 ${t.boxDarkText}`}>{desc}</p>
+      <span className="mt-3 inline-block text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-white/10 text-white/40">
+        Coming Soon
+      </span>
+    </div>
+  );
+}
+
+// ── The scrollable archive of previous rotations (placeholder rows) ────────
+function Archive({ t }: { t: Theme }) {
+  const [open, setOpen] = useState<number | null>(null);
+  const rows = ['Yesterday', '2 days ago', '3 days ago', 'Earlier this month'];
+  return (
+    <div className="space-y-3">
+      {rows.map((label, i) => (
+        <div key={i} className={`rounded-2xl overflow-hidden ${t.boxDark}`}>
+          <button onClick={() => setOpen(open === i ? null : i)}
+            className="w-full flex items-center justify-between px-5 py-4 text-left">
+            <span className="font-bold text-white/80">{label}</span>
+            <span className="text-white/40">{open === i ? '−' : '+'}</span>
+          </button>
+          {open === i && (
+            <div className={`px-5 pb-5 text-sm ${t.boxDarkText}`}>
+              That day's map, research feed, and profiles will appear here once the month's content is authored.
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ── The Ethics Lab moral-dilemma poll (local, interactive) ─────────────────
+function EthicsPoll({ t }: { t: Theme }) {
+  const [voted, setVoted] = useState<'a' | 'b' | null>(null);
+  // Placeholder tallies; real polling would aggregate across players.
+  const results = { a: 62, b: 38 };
+  const options: { id: 'a' | 'b'; label: string }[] = [
+    { id: 'a', label: 'Yes — patients have a right to know.' },
+    { id: 'b', label: 'No — the risk of harm outweighs it.' },
+  ];
+  return (
+    <div>
+      <p className={`text-lg font-light italic mb-5 ${t.text}`}>
+        "If an AI could predict a disease years before symptoms appear, should the patient always be told?"
+      </p>
+      <div className="space-y-3">
+        {options.map((o) => (
+          <button key={o.id} onClick={() => setVoted(o.id)}
+            className={`w-full text-left rounded-2xl px-5 py-4 font-semibold transition-all relative overflow-hidden ${t.boxDark}`}
+            style={voted === o.id ? { boxShadow: `inset 0 0 0 2px ${GOLD}` } : undefined}>
+            {voted && (
+              <span className="absolute inset-y-0 left-0" style={{ width: `${results[o.id]}%`, backgroundColor: `${GOLD}22` }} />
+            )}
+            <span className="relative flex justify-between text-white/90">
+              <span>{o.label}</span>
+              {voted && <span className="font-black" style={{ color: GOLD }}>{results[o.id]}%</span>}
+            </span>
+          </button>
+        ))}
+      </div>
+      {voted && <p className={`mt-4 text-xs ${t.text} opacity-70`}>Thanks for voting — tallies are illustrative for now.</p>}
+    </div>
+  );
+}
