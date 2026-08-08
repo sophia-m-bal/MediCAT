@@ -6,6 +6,7 @@ import { themeForMonth } from '../data/themes';
 import NarrativeReport from '../components/NarrativeReport';
 import Hub from '../components/Hub';
 import AdminDashboard from '../components/AdminDashboard';
+import OrganDiagram from '../components/OrganDiagram';
 import Clipboard from '../components/Clipboard';
 import { isAdminEmail } from '../lib/admin';
 import { getTrivia } from '../data/hubContent';
@@ -336,13 +337,14 @@ export default function Home() {
                 </p>
               </div>
 
-              {/* Organ system diagram placeholder (real diagram to be added later) */}
-              <div className={`w-full h-56 md:h-64 backdrop-blur-sm rounded-[2.5rem] shadow-inner border-2 border-dashed border-[#D4AF37]/40 flex flex-col items-center justify-center gap-3 ${t.boxLight}`}>
-                <span className="text-5xl opacity-60">{activeTheme.emoji}</span>
-                <span className={`text-sm font-semibold uppercase tracking-widest ${t.text} opacity-60`}>
-                  {activeTheme.name} — diagram coming soon
-                </span>
-              </div>
+              {/* Squishy organ diagram (falls back to a placeholder until added) */}
+              <OrganDiagram
+                key={themeForMonth(activeMonth).image}
+                src={themeForMonth(activeMonth).image}
+                emoji={activeTheme.emoji}
+                name={activeTheme.name}
+                t={t}
+              />
             </div>
 
             <div className="h-full">
