@@ -49,6 +49,22 @@ export function useAuth() {
     await supabase.auth.signOut();
   }, []);
 
+  // Change password for the currently signed-in user.
+  const updatePassword = useCallback(async (newPassword: string) => {
+    if (!supabase) return { error: 'Supabase is not configured.' };
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    return { error: error?.message ?? null };
+  }, []);
+
+  // Send a "reset your password" email (for the login screen).
+  const resetPassword = useCallback(async (email: string) => {
+    if (!supabase) return { error: 'Supabase is not configured.' };
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: typeof window !== 'undefined' ? window.location.origin : undefined,
+    });
+    return { error: error?.message ?? null };
+  }, []);
+
   return {
     user: session?.user ?? null,
     session,
@@ -57,5 +73,7 @@ export function useAuth() {
     signUp,
     signIn,
     signOut,
+    updatePassword,
+    resetPassword,
   };
 }

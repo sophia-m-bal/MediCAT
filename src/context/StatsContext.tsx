@@ -44,6 +44,8 @@ interface StatsContextValue {
   signUp: (email: string, password: string, name?: string) => Promise<{ error: string | null }>;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
+  updatePassword: (newPassword: string) => Promise<{ error: string | null }>;
+  resetPassword: (email: string) => Promise<{ error: string | null }>;
 }
 
 const ACCOUNT_KEY = 'medicat_account';
@@ -97,7 +99,7 @@ function isConsecutiveDay(prev: string, current: string): boolean {
 }
 
 export function StatsProvider({ children }: { children: ReactNode }) {
-  const { user, signUp, signIn, signOut } = useAuth();
+  const { user, signUp, signIn, signOut, updatePassword, resetPassword } = useAuth();
   const [stats, setStats] = useState<Stats>(loadLocal);
   const [loading, setLoading] = useState(false);
   const [localAccount, setLocalAccount] = useState<boolean>(() => localStorage.getItem(ACCOUNT_KEY) === 'true');
@@ -220,6 +222,8 @@ export function StatsProvider({ children }: { children: ReactNode }) {
         signUp,
         signIn,
         signOut,
+        updatePassword,
+        resetPassword,
       }}
     >
       {children}

@@ -6,6 +6,7 @@ import { themeForMonth } from '../data/themes';
 import NarrativeReport from '../components/NarrativeReport';
 import Hub from '../components/Hub';
 import AdminDashboard from '../components/AdminDashboard';
+import AccountPage from '../components/AccountPage';
 import OrganDiagram from '../components/OrganDiagram';
 import Clipboard from '../components/Clipboard';
 import { isAdminEmail } from '../lib/admin';
@@ -77,8 +78,8 @@ function gradeInfo(points: number, max: number, narrativeDone: boolean) {
 }
 
 export default function Home() {
-  const [screen, setScreen] = useState<'landing' | 'signup' | 'guest' | 'onboarding' | 'dashboard' | 'diagnosle' | 'wellness' | 'narrative' | 'grade' | 'hub' | 'admin'>('landing');
-  const { stats, isAccount, isAdmin, email, signUp, signIn, signOut, setAccountMode, setAdminMode } = useStatsContext();
+  const [screen, setScreen] = useState<'landing' | 'signup' | 'guest' | 'onboarding' | 'dashboard' | 'diagnosle' | 'wellness' | 'narrative' | 'grade' | 'hub' | 'admin' | 'account'>('landing');
+  const { stats, isAccount, isAdmin, email, signUp, signIn, signOut, setAccountMode, setAdminMode, resetPassword } = useStatsContext();
   const { daily, loading: dailyLoading, notAuthored } = useDaily();
   const today = new Date();
 
@@ -288,6 +289,10 @@ export default function Home() {
             {isAccount ? (
               <>
                 <span className={`text-sm font-semibold ${t.text} opacity-80`}>Signed in as {email ?? (displayName || 'Doctor')}</span>
+                <button onClick={() => setScreen('account')}
+                  className={`text-sm font-bold underline underline-offset-4 ${t.accentText} hover:opacity-80`}>
+                  My Account
+                </button>
                 {isAdmin && (
                   <button onClick={() => setScreen('admin')}
                     className="text-sm font-black underline underline-offset-4 hover:opacity-80" style={{ color: '#B8942A' }}>
@@ -652,6 +657,16 @@ export default function Home() {
         <AdminDashboard t={t} onBack={() => setScreen('dashboard')} />
       )}
 
+      {/* My Account — stats + password */}
+      {screen === 'account' && (
+        <AccountPage
+          t={t}
+          displayName={displayName}
+          onBack={() => setScreen('dashboard')}
+          onSignedOut={() => setScreen('landing')}
+        />
+      )}
+
       {/* Create My Pager — sign up / log in, on a clipboard */}
       {screen === 'signup' && (
         <div className="min-h-screen flex items-center justify-center p-4 py-12">
@@ -700,6 +715,19 @@ export default function Home() {
                 >
                   {authBusy ? 'Please wait…' : authMode === 'signup' ? 'Activate Pager' : 'Log In'}
                 </button>
+
+                {authMode === 'login' && (
+                  <button
+                    onClick={async () => {
+                      if (!authEmail) { setAuthError('Enter your email first, then tap "Forgot passcode?"'); return; }
+                      const { error } = await resetPassword(authEmail.trim());
+                      setAuthError(error ?? 'Password reset link sent — check your email.');
+                    }}
+                    className="w-full text-center text-sm font-semibold text-[#0C0D0E]/60 hover:text-[#0C0D0E]"
+                  >
+                    Forgot passcode?
+                  </button>
+                )}
               </div>
 
               <div className="mt-6 flex flex-col items-center gap-2">
