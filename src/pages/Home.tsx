@@ -510,6 +510,15 @@ export default function Home() {
                       See Your Grade →
                     </button>
                   )}
+
+                  <div className="mt-4">
+                    <button
+                      onClick={() => setScreen('hub')}
+                      className={`text-sm font-bold underline underline-offset-4 ${t.boxDarkAccent} hover:opacity-80`}
+                    >
+                      Proceed to the Waiting Room →
+                    </button>
+                  </div>
                 </div>
               )}
 
