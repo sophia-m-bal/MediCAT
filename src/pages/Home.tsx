@@ -270,7 +270,7 @@ export default function Home() {
             </div>
             <div className="mt-4 md:mt-0 flex items-center gap-3">
               <div className={`px-6 py-3 backdrop-blur-md rounded-full shadow-sm flex items-center gap-2 ${t.boxLight}`}>
-                <span className="text-xl">⚡</span>
+                <img src="/dr-lucas.png" alt="Diagnostic Points" className="h-6 w-6 rounded-full object-cover ring-2 ring-[#D4AF37]/60" />
                 <span className={`text-lg font-black ${t.title}`}>{stats.diagnosticPoints}</span>
                 <span className={`text-xs font-bold uppercase tracking-widest ${t.text}`}>
                   {isAccount ? 'Points' : 'Guest'}

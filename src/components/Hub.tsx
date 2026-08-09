@@ -100,7 +100,9 @@ export default function Hub({ t, displayName, topic, category, themeName, points
               <div className="grid grid-cols-2 gap-4">
                 <div className={`rounded-2xl p-6 text-center ${t.boxDark}`}>
                   <div className="text-4xl font-black" style={{ color: GOLD }}>+{pointsEarned}</div>
-                  <div className={`text-xs uppercase tracking-widest mt-1 ${t.boxDarkText}`}>⚡ Diagnostic Points</div>
+                  <div className={`text-xs uppercase tracking-widest mt-1 flex items-center justify-center gap-1.5 ${t.boxDarkText}`}>
+                    <img src="/dr-lucas.png" alt="" className="h-4 w-4 rounded-full object-cover" /> Diagnostic Points
+                  </div>
                 </div>
                 <div className={`rounded-2xl p-6 text-center ${t.boxDark}`}>
                   <div className="text-4xl font-black" style={{ color: GOLD }}>{researchCredits}</div>
