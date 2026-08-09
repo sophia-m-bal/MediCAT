@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { miniGames } from '../data/hubContent';
+import TreatmentLab from './TreatmentLab';
 
 interface Theme {
   bg: string; boxDark: string; boxDarkText: string; boxDarkAccent: string;
@@ -32,6 +33,7 @@ const NAV: { id: View; label: string; icon: string }[] = [
 
 export default function Hub({ t, displayName, topic, category, themeName, pointsEarned, researchCredits, onPlayToday }: Props) {
   const [view, setView] = useState<View>('dashboard');
+  const [activeSim, setActiveSim] = useState<string | null>(null);
 
   const Card = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
     <div className={`backdrop-blur-md p-8 rounded-[2rem] shadow-xl ${t.boxLight} ${className}`}>{children}</div>
@@ -217,6 +219,9 @@ export default function Hub({ t, displayName, topic, category, themeName, points
 
         {/* ── CLINICAL SIMULATIONS (the arcade) ────────────────────────────── */}
         {view === 'sims' && (
+          activeSim === 'treatment' ? (
+            <TreatmentLab t={t} onExit={() => setActiveSim(null)} />
+          ) : (
           <div className="space-y-8">
             <h1 className={`text-4xl font-black tracking-tighter ${t.title}`}>🎮 Clinical Simulations</h1>
             <p className={`-mt-4 text-lg font-light ${t.text}`}>Step through a door to enter a clinic.</p>
@@ -238,10 +243,11 @@ export default function Hub({ t, displayName, topic, category, themeName, points
 
             <div>
               <h3 className={`text-sm font-bold uppercase tracking-widest mb-4 ${t.headline}`}>⚗️ The Treatment Lab</h3>
-              <Door t={t} icon="💊" title="Enter the Treatment Lab" wide
+              <Door t={t} icon="💊" title="Enter the Treatment Lab" wide ready onClick={() => setActiveSim('treatment')}
                 desc="Read the patient's vitals on the monitor, open Curis's satchel, and pick the drug, route, and dose — watch the vitals react in real time." />
             </div>
           </div>
+          )
         )}
 
       </main>
@@ -250,17 +256,24 @@ export default function Hub({ t, displayName, topic, category, themeName, points
 }
 
 // ── A "clinical door" tile for the Simulations arcade ──────────────────────
-function Door({ t, icon, title, desc, wide }: { t: Theme; icon: string; title: string; desc: string; wide?: boolean }) {
-  return (
-    <div className={`p-6 rounded-[2rem] shadow-xl relative ${t.boxDark} ${wide ? 'md:p-8' : ''}`}>
+function Door({ t, icon, title, desc, wide, ready, onClick }: {
+  t: Theme; icon: string; title: string; desc: string; wide?: boolean; ready?: boolean; onClick?: () => void;
+}) {
+  const inner = (
+    <>
       <div className="text-3xl mb-2">{icon}</div>
       <h4 className="font-black text-white">{title}</h4>
       <p className={`text-sm mt-1 ${t.boxDarkText}`}>{desc}</p>
-      <span className="mt-3 inline-block text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-white/10 text-white/40">
-        Coming Soon
+      <span className="mt-3 inline-block text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full"
+        style={ready ? { backgroundColor: GOLD, color: '#0C0D0E' } : undefined}>
+        <span className={ready ? '' : 'text-white/40'}>{ready ? 'Enter →' : 'Coming Soon'}</span>
       </span>
-    </div>
+    </>
   );
+  const cls = `p-6 rounded-[2rem] shadow-xl relative text-left ${t.boxDark} ${wide ? 'md:p-8' : ''}`;
+  return ready && onClick
+    ? <button onClick={onClick} className={`${cls} w-full transition-all hover:-translate-y-1`}>{inner}</button>
+    : <div className={cls}>{inner}</div>;
 }
 
 // ── The scrollable archive of previous rotations (placeholder rows) ────────

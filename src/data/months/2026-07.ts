@@ -1,6 +1,9 @@
 // src/data/months/2026-07.ts
+// @unreviewed — PRACTICE DATA, made up to test the game loop. Every symptom,
+// narrative, and answer here needs an expert to verify or replace it. See
+// CONTENT.md for the review workflow.
 // ---------------------------------------------------------------------------
-// JULY 2026 · 💪 Muscles & Bones  (PRACTICE DATA — made up for testing the loop)
+// JULY 2026 · 💪 Muscles & Bones
 //
 // To guarantee a case exists on whatever July day "today" is, this practice
 // month fills EVERY day: each weekday's derived category maps to one case, so
