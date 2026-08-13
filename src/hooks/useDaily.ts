@@ -6,6 +6,7 @@ import type { DayMode, Category } from '../data/types';
 export interface DailyResult {
   dateKey: string;
   name: string;
+  accepts: string[];
   symptoms: string[];
   gameType: DayMode;
   category: Category;
@@ -75,11 +76,13 @@ export function useDaily(): DailyState {
 
       const category = categoryForDate(iso);
       const hintCount = entry.mode === 'diagnose' ? 5 : 3;
+      // Search pool = every same-mode day's title plus its accepted alternates,
+      // so common names (e.g. "black eye") are findable, not just clinical titles.
       const pool = Array.from(
         new Set(
           Object.values(month.days)
             .filter((d) => d.mode === entry.mode)
-            .map((d) => d.title),
+            .flatMap((d) => [d.title, ...(d.accepts ?? [])]),
         ),
       ).sort();
       const hasContent = !!(entry.narrative && entry.blanks.length && entry.wordBank.length);
@@ -87,6 +90,7 @@ export function useDaily(): DailyState {
       const base = {
         dateKey: iso,
         name: entry.title,
+        accepts: entry.accepts ?? [],
         gameType: entry.mode,
         category,
         hintCount,

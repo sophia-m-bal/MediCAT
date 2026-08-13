@@ -26,8 +26,18 @@ export type CaseFile = {
  */
 export type DayMode = "diagnose" | "wellness";
 
-export type DiagnoseDay = CaseFile & { title: string; mode: "diagnose" };
-export type WellnessDay = CaseFile & { title: string; mode: "wellness" };
+/** Difficulty tier — year-1 answers are nameable by a non-medical adult. */
+export type CurriculumYear = 2026 | 2027 | 2028;
+
+type DayCommon = {
+  title: string;
+  /** Alternate answers also scored correct (matched case-insensitively). */
+  accepts?: string[];
+  curriculumYear?: CurriculumYear;
+};
+
+export type DiagnoseDay = CaseFile & DayCommon & { mode: "diagnose" };
+export type WellnessDay = CaseFile & DayCommon & { mode: "wellness" };
 
 /** Discriminated on `mode`, so components can narrow with a simple check. */
 export type DayEntry = DiagnoseDay | WellnessDay;

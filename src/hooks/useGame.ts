@@ -44,7 +44,7 @@ function saveGame(dateKey: string, state: SavedGame) {
   localStorage.setItem(STORAGE_KEY + dateKey, JSON.stringify(state));
 }
 
-export function useGame(diseaseName: string | null, maxAttempts = 5, mode: 'diagnose' | 'wellness' = 'diagnose') {
+export function useGame(diseaseName: string | null, maxAttempts = 5, mode: 'diagnose' | 'wellness' = 'diagnose', accepts: string[] = []) {
   const dateKey = getDateKey();
   const { addDiagnosticPoints, addResearchCredits, recordLoss, isAccount } = useStatsContext();
 
@@ -77,7 +77,8 @@ export function useGame(diseaseName: string | null, maxAttempts = 5, mode: 'diag
       if (guesses.length >= maxAttempts) return;
 
       const normalizedGuess = guess.trim().toLowerCase();
-      const correct = normalizedGuess === diseaseName.toLowerCase();
+      const answers = [diseaseName, ...accepts].map((a) => a.trim().toLowerCase());
+      const correct = answers.includes(normalizedGuess);
 
       const result: GuessResult = {
         guess: guess.trim(),
@@ -102,7 +103,7 @@ export function useGame(diseaseName: string | null, maxAttempts = 5, mode: 'diag
         setPhase('wordbank');
       }
     },
-    [diseaseName, phase, guesses, maxAttempts, isAccount, addDiagnosticPoints, recordLoss]
+    [diseaseName, accepts, phase, guesses, maxAttempts, isAccount, addDiagnosticPoints, recordLoss]
   );
 
   const completeWordBank = useCallback(() => {

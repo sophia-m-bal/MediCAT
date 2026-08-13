@@ -149,7 +149,8 @@ export default function Home() {
   const { phase, guesses: guessResults, solved, wordBankCompleted, pointsEarned, submitGuess, completeWordBank } = useGame(
     daily?.name ?? null,
     daily?.hintCount ?? 5,
-    daily?.gameType ?? 'diagnose'
+    daily?.gameType ?? 'diagnose',
+    daily?.accepts ?? []
   );
 
   const dailyPool = daily?.pool ?? [];

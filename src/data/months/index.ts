@@ -18,7 +18,7 @@ type MonthLoader = () => Promise<{ default: MonthData }>;
 
 const registry: Record<string, MonthLoader> = {
   "2026-07": () => import("./2026-07"), // PRACTICE DATA
-  // "2026-08": () => import("./2026-08"),
+  "2026-08": () => import("./2026-08"), // authored — Eyes & Ears
 };
 
 /** Resolved months, cached so revisiting a day doesn't re-await the chunk. */
