@@ -17,7 +17,6 @@ import type { MonthData } from "../types";
 type MonthLoader = () => Promise<{ default: MonthData }>;
 
 const registry: Record<string, MonthLoader> = {
-  "2026-07": () => import("./2026-07"), // PRACTICE DATA
   "2026-08": () => import("./2026-08"), // authored — Eyes & Ears
 };
 
