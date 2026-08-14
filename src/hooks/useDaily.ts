@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { loadMonth } from '../data/months';
+import { loadTrivia } from '../data/trivia';
 import { todayISO, monthIdForDate, categoryForDate } from '../data/schedule';
 import type { DayMode, Category } from '../data/types';
 
@@ -15,6 +16,8 @@ export interface DailyResult {
   themeName: string;
   themeEmoji: string;
   hasContent: boolean;
+  /** "Did You Know?" fact for the report card, if authored for this day. */
+  trivia?: string;
   narrative?: string;
   blanks?: string[];
   wordBank?: string[];
@@ -74,6 +77,10 @@ export function useDaily(): DailyState {
         return;
       }
 
+      const triviaMap = await loadTrivia(monthIdForDate(iso));
+      if (cancelled) return;
+      const trivia = triviaMap?.[iso];
+
       const category = categoryForDate(iso);
       const hintCount = entry.mode === 'diagnose' ? 5 : 3;
       // Search pool = every same-mode day's title plus its accepted alternates,
@@ -98,6 +105,7 @@ export function useDaily(): DailyState {
         themeName: month.theme.name,
         themeEmoji: month.theme.emoji,
         hasContent,
+        trivia,
         narrative: entry.narrative || undefined,
         blanks: entry.blanks.length ? entry.blanks : undefined,
         wordBank: entry.wordBank.length ? entry.wordBank : undefined,

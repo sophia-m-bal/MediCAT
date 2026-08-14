@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { miniGames } from '../data/hubContent';
+import { ethicsForMonth } from '../data/ethics';
 import TreatmentLab from './TreatmentLab';
 
 interface Theme {
@@ -11,6 +12,7 @@ interface Theme {
 interface Props {
   t: Theme;
   displayName: string;
+  month: number;
   topic: string;
   category: string;
   themeName: string;
@@ -31,7 +33,7 @@ const NAV: { id: View; label: string; icon: string }[] = [
   { id: 'sims', label: 'Clinical Simulations', icon: '🎮' },
 ];
 
-export default function Hub({ t, displayName, topic, category, themeName, pointsEarned, researchCredits, onPlayToday }: Props) {
+export default function Hub({ t, displayName, month, topic, category, themeName, pointsEarned, researchCredits, onPlayToday }: Props) {
   const [view, setView] = useState<View>('dashboard');
   const [activeSim, setActiveSim] = useState<string | null>(null);
 
@@ -179,7 +181,7 @@ export default function Hub({ t, displayName, topic, category, themeName, points
 
             <Card>
               <SectionTitle>⚖️ The Ethics Lab</SectionTitle>
-              <EthicsPoll t={t} />
+              <EthicsPoll t={t} month={month} />
             </Card>
 
             <Card>
@@ -302,19 +304,20 @@ function Archive({ t }: { t: Theme }) {
   );
 }
 
-// ── The Ethics Lab moral-dilemma poll (local, interactive) ─────────────────
-function EthicsPoll({ t }: { t: Theme }) {
+// ── The Ethics Lab moral-dilemma poll (monthly, interactive) ───────────────
+function EthicsPoll({ t, month }: { t: Theme; month: number }) {
   const [voted, setVoted] = useState<'a' | 'b' | null>(null);
+  const dilemma = ethicsForMonth(month);
   // Placeholder tallies; real polling would aggregate across players.
   const results = { a: 62, b: 38 };
   const options: { id: 'a' | 'b'; label: string }[] = [
-    { id: 'a', label: 'Yes — patients have a right to know.' },
-    { id: 'b', label: 'No — the risk of harm outweighs it.' },
+    { id: 'a', label: dilemma.optionA },
+    { id: 'b', label: dilemma.optionB },
   ];
   return (
     <div>
       <p className={`text-lg font-light italic mb-5 ${t.text}`}>
-        "If an AI could predict a disease years before symptoms appear, should the patient always be told?"
+        "{dilemma.question}"
       </p>
       <div className="space-y-3">
         {options.map((o) => (

@@ -10,7 +10,6 @@ import AccountPage from '../components/AccountPage';
 import OrganDiagram from '../components/OrganDiagram';
 import Clipboard from '../components/Clipboard';
 import { isAdminEmail } from '../lib/admin';
-import { getTrivia } from '../data/hubContent';
 import { useGame } from '../hooks/useGame';
 import { useStatsContext } from '../context/StatsContext';
 import { isSupabaseConfigured } from '../lib/supabase';
@@ -55,6 +54,17 @@ function greeting(): string {
   return 'Good evening';
 }
 
+// Builds a "Doctor Balskus" title from the roster name or email. Uses the last
+// name-ish token, strips any title the user already typed, and never doubles up.
+function doctorTitle(displayName: string, email: string | null): string {
+  let raw = (displayName || '').trim();
+  if (!raw && email) raw = email.split('@')[0];
+  raw = raw.replace(/^(dr\.?|doctor)\s+/i, '').trim();
+  if (!raw) return 'Doctor';
+  const surname = raw.split(/[\s._-]+/).filter(Boolean).pop() || raw;
+  return `Doctor ${surname.charAt(0).toUpperCase()}${surname.slice(1)}`;
+}
+
 // Letter grade for the day, from points earned (diagnosis speed) plus a bonus
 // for completing the research narrative.
 function gradeInfo(points: number, max: number, narrativeDone: boolean) {
@@ -88,7 +98,6 @@ export default function Home() {
   // The active month index — driven by the loaded day (so a ?date= preview
   // themes correctly), falling back to the real calendar month while loading.
   const activeMonth = daily ? parseInt(daily.dateKey.slice(5, 7), 10) - 1 : today.getMonth();
-  const trivia = getTrivia(activeMonth);
 
   // Grab the specific theme for this active month
   const t = monthlyThemes[activeMonth];
@@ -110,6 +119,7 @@ export default function Home() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
   const [displayName, setDisplayName] = useState<string>(() => localStorage.getItem('medicat_name') ?? '');
+  const doctorName = doctorTitle(displayName, email); // e.g. "Doctor Balskus"
 
   // "Create My Pager" — real Supabase account when configured, otherwise a
   // local profile (name kept in localStorage) so the shell works pre-backend.
@@ -229,7 +239,7 @@ export default function Home() {
 
                 <div className={`mx-auto mt-6 mb-8 h-1 w-20 rounded-full ${t.accentBg}`} />
 
-                <h3 className={`mb-5 text-xl font-black ${t.accentText}`}>The Daily Diagnosle Loop</h3>
+                <h3 className={`mb-5 text-xl font-black ${t.accentText}`}>The Daily Case Loop</h3>
                 <ul className="space-y-4 text-base font-medium text-slate-700 md:text-lg">
                   <li className="flex items-baseline gap-3 border-b border-dashed border-slate-200 pb-4">
                     <span className="w-36 shrink-0 whitespace-nowrap font-bold text-slate-900">📋 Patient File:</span>
@@ -262,9 +272,9 @@ export default function Home() {
         <div className="max-w-6xl mx-auto p-4 py-10 md:py-16">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 px-2">
             <div>
-              {displayName && (
+              {(displayName || isAccount) && (
                 <p className={`text-sm font-bold uppercase tracking-widest mb-2 ${t.headline}`}>
-                  {greeting()}, {displayName}
+                  {greeting()}, {doctorName}
                 </p>
               )}
               <h1 className={`text-5xl font-black tracking-tighter ${t.title}`}>Today's Briefing</h1>
@@ -369,7 +379,7 @@ export default function Home() {
                   </p>
 
                   <button onClick={() => setScreen(isWellness ? 'wellness' : 'diagnosle')} className={`w-full py-5 font-black text-lg rounded-full shadow-lg transition-all duration-300 transform hover:-translate-y-1 flex items-center justify-center gap-3 ${t.accentBg}`}>
-                    {isWellness ? 'Open Wellness Report' : 'Open Diagnosle File'}
+                    {isWellness ? 'Open Wellness Report' : 'Open Daily Case'}
                     <span className="text-2xl leading-none transition-transform group-hover:translate-x-1">→</span>
                   </button>
                 </div>
@@ -621,10 +631,12 @@ export default function Home() {
                   </div>
                 </div>
 
-                <div className={`mt-6 p-5 rounded-2xl text-left ${t.accentBadge}`}>
-                  <div className="text-xs font-bold uppercase tracking-widest mb-1">💡 Did You Know?</div>
-                  <p className="text-sm">{trivia}</p>
-                </div>
+                {daily?.trivia && (
+                  <div className={`mt-6 p-5 rounded-2xl text-left ${t.accentBadge}`}>
+                    <div className="text-xs font-bold uppercase tracking-widest mb-1">💡 Did You Know?</div>
+                    <p className="text-sm">{daily.trivia}</p>
+                  </div>
+                )}
 
                 <button
                   onClick={() => setScreen('hub')}
@@ -643,7 +655,8 @@ export default function Home() {
       {screen === 'hub' && (
         <Hub
           t={t}
-          displayName={displayName}
+          displayName={doctorName}
+          month={activeMonth}
           topic={daily?.name ?? "Today's Case"}
           category={activeCategory}
           themeName={daily?.themeName ?? activeTheme.name}
