@@ -13,6 +13,8 @@ interface Props {
   t: Theme;
   displayName: string;
   month: number;
+  dateKey: string;
+  mode: 'diagnose' | 'wellness';
   topic: string;
   category: string;
   themeName: string;
@@ -33,7 +35,7 @@ const NAV: { id: View; label: string; icon: string }[] = [
   { id: 'sims', label: 'Clinical Simulations', icon: '🎮' },
 ];
 
-export default function Hub({ t, displayName, month, topic, category, themeName, pointsEarned, researchCredits, onPlayToday }: Props) {
+export default function Hub({ t, displayName, month, dateKey, mode, topic, category, themeName, pointsEarned, researchCredits, onPlayToday }: Props) {
   const [view, setView] = useState<View>('dashboard');
   const [activeSim, setActiveSim] = useState<string | null>(null);
 
@@ -224,7 +226,7 @@ export default function Hub({ t, displayName, month, topic, category, themeName,
         {/* ── CLINICAL SIMULATIONS (the arcade) ────────────────────────────── */}
         {view === 'sims' && (
           activeSim === 'treatment' ? (
-            <TreatmentLab t={t} onExit={() => setActiveSim(null)} />
+            <TreatmentLab t={t} dateKey={dateKey} onExit={() => setActiveSim(null)} />
           ) : (
           <div className="space-y-8">
             <h1 className={`text-4xl font-black tracking-tighter ${t.title}`}>🎮 Clinical Simulations</h1>
@@ -245,11 +247,13 @@ export default function Hub({ t, displayName, month, topic, category, themeName,
               </div>
             </div>
 
+            {mode === 'diagnose' && (
             <div>
               <h3 className={`text-sm font-bold uppercase tracking-widest mb-4 ${t.headline}`}>⚗️ The Treatment Lab</h3>
               <Door t={t} icon="💊" title="Enter the Treatment Lab" wide ready onClick={() => setActiveSim('treatment')}
-                desc="Read the patient's vitals on the monitor, open Curis's satchel, and pick the drug, route, and dose — watch the vitals react in real time." />
+                desc="Read the patient's vitals on the monitor, open Curis's satchel, and choose the intervention, route, and timing." />
             </div>
+            )}
           </div>
           )
         )}

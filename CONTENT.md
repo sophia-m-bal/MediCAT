@@ -25,7 +25,7 @@ flagged, and how to replace it — without touching any app logic.
 |---|---|---|
 | **Daily cases** (symptoms, narrative, blanks, word bank) | `src/data/months/YYYY-MM.ts` | One file per month. `2026-07.ts` is practice data. |
 | **Month template** | `src/data/months/_TEMPLATE.ts` | Copy this to start a new month — it's all `{{ }}` placeholders. |
-| **Treatment Lab scenario** (drug/route/dose safety, vitals responses, feedback) | `src/data/treatmentScenarios.ts` | The game UI holds **zero** medical facts — only this file does. |
+| **Treatment Lab cases** (patient, vitals, intervention/route/timing, debrief) | `src/data/treatmentLab/YYYY-MM.ts` (+ fixed lists in `lists.ts`) | One case per weekday diagnose day. The game UI holds **zero** medical facts. |
 | **Hub tab content** (research feed, media, care tips, ethics prompt) | `src/data/hubContent.ts` | Currently generic placeholders. |
 | **Month themes** (organ-system labels) | `src/data/themes.ts` | Labels only, not clinical claims. |
 

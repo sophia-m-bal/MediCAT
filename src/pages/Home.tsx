@@ -14,37 +14,24 @@ import { useGame } from '../hooks/useGame';
 import { useStatsContext } from '../context/StatsContext';
 import { isSupabaseConfigured } from '../lib/supabase';
 
-// THEME ENGINE: Every month now has a dedicated color palette for every element.
-// Month 4 (May) is perfectly mapped to your 10 custom Terracotta hex codes!
-const monthlyThemes = [
-  { bg: "from-indigo-300 via-slate-100 to-violet-300", boxDark: "bg-slate-900 border-slate-800", boxDarkText: "text-slate-300", boxDarkAccent: "text-indigo-400", boxLight: "bg-white/80 border-slate-200", title: "text-slate-900", headline: "text-indigo-700", text: "text-slate-700", accentText: "text-indigo-600", accentBg: "bg-indigo-600 hover:bg-indigo-500 text-white", accentBadge: "bg-indigo-500/10 text-indigo-700 border-indigo-500/20" },
-  { bg: "from-rose-300 via-slate-100 to-red-300", boxDark: "bg-slate-900 border-slate-800", boxDarkText: "text-slate-300", boxDarkAccent: "text-rose-400", boxLight: "bg-white/80 border-slate-200", title: "text-slate-900", headline: "text-rose-700", text: "text-slate-700", accentText: "text-rose-600", accentBg: "bg-rose-600 hover:bg-rose-500 text-white", accentBadge: "bg-rose-500/10 text-rose-700 border-rose-500/20" },
-  { bg: "from-emerald-300 via-slate-100 to-green-300", boxDark: "bg-slate-900 border-slate-800", boxDarkText: "text-slate-300", boxDarkAccent: "text-emerald-400", boxLight: "bg-white/80 border-slate-200", title: "text-slate-900", headline: "text-emerald-700", text: "text-slate-700", accentText: "text-emerald-600", accentBg: "bg-emerald-600 hover:bg-emerald-500 text-white", accentBadge: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20" },
-  { bg: "from-cyan-300 via-slate-100 to-teal-300", boxDark: "bg-slate-900 border-slate-800", boxDarkText: "text-slate-300", boxDarkAccent: "text-cyan-400", boxLight: "bg-white/80 border-slate-200", title: "text-slate-900", headline: "text-cyan-700", text: "text-slate-700", accentText: "text-cyan-600", accentBg: "bg-cyan-600 hover:bg-cyan-500 text-white", accentBadge: "bg-cyan-500/10 text-cyan-700 border-cyan-500/20" },
-  
-  // MAY (SKIN) - YOUR CUSTOM HEX CODES
-  { 
-    bg: "from-[#F0B09E] via-[#E6A57E] to-[#D27D56]", 
-    boxDark: "bg-[#8B4021] border-[#B7410E]", 
-    boxDarkText: "text-[#F0B09E]", 
-    boxDarkAccent: "text-[#E6A57E]", 
-    boxLight: "bg-[#ffffff]/90 border border-[#C07C66]", 
-    title: "text-[#8B4021]", 
-    headline: "text-[#9C4B3D]", 
-    text: "text-[#B7410E]", 
-    accentText: "text-[#E2725B]", 
-    accentBg: "bg-[#E97451] hover:bg-[#E2725B] text-white", 
-    accentBadge: "bg-[#F0B09E]/40 text-[#8B4021] border border-[#E2725B]/30" 
-  },
-  
-  { bg: "from-red-300 via-slate-100 to-rose-400", boxDark: "bg-slate-900 border-slate-800", boxDarkText: "text-slate-300", boxDarkAccent: "text-red-400", boxLight: "bg-white/80 border-slate-200", title: "text-slate-900", headline: "text-red-700", text: "text-slate-700", accentText: "text-red-600", accentBg: "bg-red-600 hover:bg-red-500 text-white", accentBadge: "bg-red-500/10 text-red-700 border-red-500/20" },
-  { bg: "from-slate-300 via-slate-100 to-stone-400", boxDark: "bg-slate-900 border-slate-800", boxDarkText: "text-slate-300", boxDarkAccent: "text-slate-400", boxLight: "bg-white/80 border-slate-200", title: "text-slate-900", headline: "text-slate-700", text: "text-slate-700", accentText: "text-slate-600", accentBg: "bg-slate-600 hover:bg-slate-500 text-white", accentBadge: "bg-slate-500/10 text-slate-700 border-slate-500/20" },
-  { bg: "from-amber-300 via-slate-100 to-yellow-400", boxDark: "bg-slate-900 border-slate-800", boxDarkText: "text-slate-300", boxDarkAccent: "text-amber-400", boxLight: "bg-white/80 border-slate-200", title: "text-slate-900", headline: "text-amber-700", text: "text-slate-700", accentText: "text-amber-600", accentBg: "bg-amber-600 hover:bg-amber-500 text-white", accentBadge: "bg-amber-500/10 text-amber-700 border-amber-500/20" },
-  { bg: "from-yellow-300 via-slate-100 to-amber-400", boxDark: "bg-slate-900 border-slate-800", boxDarkText: "text-slate-300", boxDarkAccent: "text-yellow-400", boxLight: "bg-white/80 border-slate-200", title: "text-slate-900", headline: "text-yellow-700", text: "text-slate-700", accentText: "text-yellow-600", accentBg: "bg-yellow-600 hover:bg-yellow-500 text-white", accentBadge: "bg-yellow-500/10 text-yellow-700 border-yellow-500/20" },
-  { bg: "from-fuchsia-300 via-slate-100 to-purple-400", boxDark: "bg-slate-900 border-slate-800", boxDarkText: "text-slate-300", boxDarkAccent: "text-fuchsia-400", boxLight: "bg-white/80 border-slate-200", title: "text-slate-900", headline: "text-fuchsia-700", text: "text-slate-700", accentText: "text-fuchsia-600", accentBg: "bg-fuchsia-600 hover:bg-fuchsia-500 text-white", accentBadge: "bg-fuchsia-500/10 text-fuchsia-700 border-fuchsia-500/20" },
-  { bg: "from-pink-300 via-slate-100 to-rose-300", boxDark: "bg-slate-900 border-slate-800", boxDarkText: "text-slate-300", boxDarkAccent: "text-pink-400", boxLight: "bg-white/80 border-slate-200", title: "text-slate-900", headline: "text-pink-700", text: "text-slate-700", accentText: "text-pink-600", accentBg: "bg-pink-600 hover:bg-pink-500 text-white", accentBadge: "bg-pink-500/10 text-pink-700 border-pink-500/20" },
-  { bg: "from-amber-400 via-orange-200 to-orange-400", boxDark: "bg-slate-900 border-slate-800", boxDarkText: "text-slate-300", boxDarkAccent: "text-orange-400", boxLight: "bg-white/80 border-slate-200", title: "text-slate-900", headline: "text-orange-700", text: "text-slate-700", accentText: "text-orange-600", accentBg: "bg-orange-600 hover:bg-orange-500 text-white", accentBadge: "bg-orange-500/10 text-orange-700 border-orange-500/20" }
-];
+// THEME: one cohesive "clinical but organic, clean but comfy" palette used
+// site-wide. Warm cream surfaces, deep green-charcoal cards, a calm teal-green
+// primary. Clinical Gold (#D4AF37) stays reserved for rewards/achievements.
+// Per-month color now comes from each month's squishy organ diagram, not the UI.
+const THEME = {
+  bg: "from-[#F5F3EC] via-[#EDF0E9] to-[#E6EDE5]",
+  boxDark: "bg-[#233029] border-[#233029]",
+  boxDarkText: "text-[#C7D1C8]",
+  boxDarkAccent: "text-[#8FBCB0]",
+  boxLight: "bg-white/80 border border-[#E4E1D7]",
+  title: "text-[#20302A]",
+  headline: "text-[#647A6C]",
+  text: "text-[#4B554E]",
+  accentText: "text-[#3D6E63]",
+  accentBg: "bg-[#4C8378] hover:bg-[#3F6F66] text-white",
+  accentBadge: "bg-[#4C8378]/15 text-[#3D6E63] border border-[#4C8378]/30",
+};
+const monthlyThemes = Array.from({ length: 12 }, () => THEME);
 
 // Time-of-day greeting for the dashboard ("Good morning, Dr. Smith").
 function greeting(): string {
@@ -54,15 +41,21 @@ function greeting(): string {
   return 'Good evening';
 }
 
-// Builds a "Doctor Balskus" title from the roster name or email. Uses the last
-// name-ish token, strips any title the user already typed, and never doubles up.
+// The doctor title shown in greetings, per user.
+//  - If they typed a roster name, use it AS-IS (adding "Doctor " only when they
+//    didn't already include a title). "Dr. Smith" -> "Dr. Smith".
+//  - Otherwise fall back to the surname from their email. sophia.balskus@... ->
+//    "Doctor Balskus".
 function doctorTitle(displayName: string, email: string | null): string {
-  let raw = (displayName || '').trim();
-  if (!raw && email) raw = email.split('@')[0];
-  raw = raw.replace(/^(dr\.?|doctor)\s+/i, '').trim();
-  if (!raw) return 'Doctor';
-  const surname = raw.split(/[\s._-]+/).filter(Boolean).pop() || raw;
-  return `Doctor ${surname.charAt(0).toUpperCase()}${surname.slice(1)}`;
+  const roster = (displayName || '').trim();
+  if (roster) {
+    return /^(dr\.?|doctor|prof\.?)\b/i.test(roster) ? roster : `Doctor ${roster}`;
+  }
+  if (email) {
+    const surname = email.split('@')[0].split(/[._-]+/).filter(Boolean).pop();
+    if (surname) return `Doctor ${surname.charAt(0).toUpperCase()}${surname.slice(1)}`;
+  }
+  return 'Doctor';
 }
 
 // Letter grade for the day, from points earned (diagnosis speed) plus a bonus
@@ -657,6 +650,8 @@ export default function Home() {
           t={t}
           displayName={doctorName}
           month={activeMonth}
+          dateKey={daily?.dateKey ?? todayISO()}
+          mode={daily?.gameType ?? 'diagnose'}
           topic={daily?.name ?? "Today's Case"}
           category={activeCategory}
           themeName={daily?.themeName ?? activeTheme.name}

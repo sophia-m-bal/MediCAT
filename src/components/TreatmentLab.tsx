@@ -1,7 +1,8 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useStatsContext } from '../context/StatsContext';
-import { migraineScenario as scenario } from '../data/treatmentScenarios';
-import type { Vitals, Verdict, Outcome } from '../data/treatmentScenarios';
+import { monthIdForDate } from '../data/schedule';
+import { loadLab, INTERVENTIONS, ROUTES, TIMINGS, EMERGENCY_TIMING } from '../data/treatmentLab';
+import type { TreatmentCase, TreatmentField } from '../data/treatmentLab';
 
 interface Theme {
   boxDark: string; boxDarkText: string; boxDarkAccent: string;
@@ -10,161 +11,142 @@ interface Theme {
 
 interface Props {
   t: Theme;
+  dateKey: string; // today's ISO date; the case is loaded for this day
   onExit: () => void;
 }
 
 const GOLD = '#D4AF37';
+const READOUT = '#5FD0B0'; // calm mint — vitals are the patient's presentation, not an alarm
 
-// All medical content lives in the (reviewable) scenario — this file is UI only.
-const INITIAL = scenario.initialVitals;
+type Verdict = { headline: string; tone: 'good' | 'warn' | 'bad'; misses: string[] };
 
-// ── Vitals monitor helpers ────────────────────────────────────────────────
-type Status = 'ok' | 'warn' | 'crit';
-const COLORS: Record<Status, string> = { ok: '#34d399', warn: '#fbbf24', crit: '#f87171' };
-
-function statusFor(field: keyof Vitals, val: number): Status {
-  switch (field) {
-    case 'hr': return val < 50 || val > 110 ? 'crit' : val < 60 || val > 100 ? 'warn' : 'ok';
-    case 'bpSys': return val > 165 || val < 85 ? 'crit' : val > 140 || val < 95 ? 'warn' : 'ok';
-    case 'rr': return val < 10 || val > 24 ? 'crit' : val < 12 || val > 20 ? 'warn' : 'ok';
-    case 'spo2': return val < 90 ? 'crit' : val < 95 ? 'warn' : 'ok';
-    case 'pain': return val >= 7 ? 'crit' : val >= 4 ? 'warn' : 'ok';
-    default: return 'ok';
-  }
-}
-
-const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
-const easeOut = (p: number) => 1 - Math.pow(1 - p, 3);
-
-export default function TreatmentLab({ t, onExit }: Props) {
+export default function TreatmentLab({ t, dateKey, onExit }: Props) {
   const { addResearchCredits } = useStatsContext();
 
-  const [drug, setDrug] = useState('');
+  const [labCase, setLabCase] = useState<TreatmentCase | null | undefined>(undefined); // undefined = loading
+  const [intervention, setIntervention] = useState('');
   const [route, setRoute] = useState('');
-  const [dose, setDose] = useState('');
-  const [shown, setShown] = useState<Vitals>(INITIAL);
-  const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [timing, setTiming] = useState('');
+  const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [awarded, setAwarded] = useState(false);
-  const rafRef = useRef<number | undefined>(undefined);
 
-  // Tween the displayed vitals toward a target whenever an outcome is applied.
-  const animateTo = (target: Vitals) => {
-    const from = { ...shown };
-    const start = performance.now();
-    const dur = 1100;
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / dur);
-      const e = easeOut(p);
-      setShown({
-        hr: lerp(from.hr, target.hr, e),
-        bpSys: lerp(from.bpSys, target.bpSys, e),
-        bpDia: lerp(from.bpDia, target.bpDia, e),
-        rr: lerp(from.rr, target.rr, e),
-        spo2: lerp(from.spo2, target.spo2, e),
-        temp: lerp(from.temp, target.temp, e),
-        pain: lerp(from.pain, target.pain, e),
-      });
-      if (p < 1) rafRef.current = requestAnimationFrame(tick);
-    };
-    rafRef.current = requestAnimationFrame(tick);
-  };
-  useEffect(() => () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); }, []);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const map = await loadLab(monthIdForDate(dateKey));
+      if (!cancelled) setLabCase(map?.[dateKey] ?? null);
+    })();
+    return () => { cancelled = true; };
+  }, [dateKey]);
 
   const administer = () => {
-    if (!drug || !route || !dose) return;
-    const o = scenario.resolve(drug, route, dose);
-    setOutcome(o);
-    animateTo(o.vitals);
-    if (o.verdict === 'safe' && !awarded) { addResearchCredits(25); setAwarded(true); }
+    if (!labCase || !intervention || !route || !timing) return;
+    const ok = (field: TreatmentField, sel: string) =>
+      sel === labCase[field] || (labCase.alsoReasonable?.[field]?.includes(sel) ?? false);
+    const exact = (field: TreatmentField, sel: string) => sel === labCase[field];
+
+    const iOk = ok('intervention', intervention);
+    const rOk = ok('route', route);
+    const tOk = ok('timing', timing);
+    const allOk = iOk && rOk && tOk;
+    const allExact = exact('intervention', intervention) && exact('route', route) && exact('timing', timing);
+    const isEmergency = labCase.timing === EMERGENCY_TIMING;
+
+    const misses: string[] = [];
+    if (!iOk) misses.push(`Intervention should be: ${labCase.intervention}`);
+    if (!rOk) misses.push(`Route should be: ${labCase.route}`);
+    if (!tOk) misses.push(`Timing should be: ${labCase.timing}`);
+
+    let headline: string, tone: Verdict['tone'];
+    if (allExact) { headline = 'Textbook.'; tone = 'good'; }
+    else if (allOk) { headline = 'Reasonable call.'; tone = 'good'; }
+    else if (isEmergency && !tOk) { headline = "This one couldn't wait."; tone = 'bad'; }
+    else { headline = 'Not quite.'; tone = 'warn'; }
+
+    setVerdict({ headline, tone, misses });
+    if (allOk && !awarded) { addResearchCredits(25); setAwarded(true); }
   };
 
-  const reset = () => {
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    setOutcome(null);
-    setShown(INITIAL);
-    setDrug(''); setRoute(''); setDose('');
-  };
+  const reset = () => { setVerdict(null); setIntervention(''); setRoute(''); setTiming(''); };
 
-  const verdictStyle: Record<Verdict, { label: string; color: string }> = {
-    safe: { label: '✓ Appropriate & Safe', color: '#34d399' },
-    suboptimal: { label: '≈ Suboptimal', color: '#fbbf24' },
-    harmful: { label: '✕ Unsafe', color: '#f87171' },
-  };
-
-  const Metric = ({ label, field, value, unit }: { label: string; field: keyof Vitals; value: number; unit: string }) => {
-    const s = statusFor(field, value);
-    return (
-      <div className="rounded-2xl bg-black/40 px-4 py-3">
-        <div className="text-[10px] font-bold uppercase tracking-widest text-white/40">{label}</div>
-        <div className="font-mono text-3xl font-black tabular-nums" style={{ color: COLORS[s] }}>
-          {value}<span className="text-sm font-semibold text-white/40 ml-1">{unit}</span>
-        </div>
-      </div>
-    );
-  };
-
-  return (
+  const Frame = ({ children }: { children: React.ReactNode }) => (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className={`text-3xl md:text-4xl font-black tracking-tighter ${t.title}`}>⚗️ The Treatment Lab</h1>
         <button onClick={onExit} className={`text-sm font-bold underline underline-offset-4 ${t.accentText} hover:opacity-80`}>← Exit</button>
       </div>
+      {children}
+    </div>
+  );
 
-      {/* Patient presentation */}
+  if (labCase === undefined) return <Frame><p className={t.text}>Loading today's patient…</p></Frame>;
+  if (labCase === null) {
+    return (
+      <Frame>
+        <div className={`rounded-[2rem] p-8 text-center ${t.boxLight}`}>
+          <p className={`font-bold ${t.title}`}>No simulation for today's case yet.</p>
+          <p className={`text-sm mt-1 ${t.text}`}>The Treatment Lab runs on weekday diagnosis days with an authored patient.</p>
+        </div>
+      </Frame>
+    );
+  }
+
+  const v = labCase.vitals;
+  const toneColor = { good: '#34d399', warn: '#fbbf24', bad: '#f87171' } as const;
+
+  return (
+    <Frame>
+      {/* Patient vignette */}
       <div className={`rounded-[2rem] p-6 shadow-xl ${t.boxLight}`}>
         <div className="text-xs font-black uppercase tracking-[0.2em] mb-2" style={{ color: '#B8942A' }}>Patient</div>
-        <p className={`text-lg font-light ${t.text}`}>{scenario.presentation}</p>
+        <p className={`text-lg font-light ${t.text}`}>{labCase.patient}</p>
       </div>
 
-      {/* Vitals monitor */}
-      <div className="rounded-[2rem] p-6 shadow-2xl bg-slate-950 border border-white/10">
+      {/* Vitals monitor (the patient's presentation — calm, not an alarm) */}
+      <div className="rounded-[2rem] p-6 shadow-2xl bg-[#152019] border border-white/10">
         <div className="flex items-center gap-2 mb-4">
-          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="h-2.5 w-2.5 rounded-full animate-pulse" style={{ backgroundColor: READOUT }} />
           <span className="text-xs font-bold uppercase tracking-[0.2em] text-white/50">Live Monitor</span>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-          <Metric label="Heart Rate" field="hr" value={Math.round(shown.hr)} unit="bpm" />
-          <div className="rounded-2xl bg-black/40 px-4 py-3">
-            <div className="text-[10px] font-bold uppercase tracking-widest text-white/40">Blood Pressure</div>
-            <div className="font-mono text-3xl font-black tabular-nums" style={{ color: COLORS[statusFor('bpSys', shown.bpSys)] }}>
-              {Math.round(shown.bpSys)}<span className="text-white/40">/</span>{Math.round(shown.bpDia)}
-            </div>
-          </div>
-          <Metric label="Resp. Rate" field="rr" value={Math.round(shown.rr)} unit="/min" />
-          <Metric label="SpO₂" field="spo2" value={Math.round(shown.spo2)} unit="%" />
-          <Metric label="Temp" field="temp" value={Math.round(shown.temp * 10) / 10} unit="°C" />
-          <Metric label="Pain" field="pain" value={Math.round(shown.pain)} unit="/10" />
+          <Metric label="Heart Rate" value={v.heartRate} unit="bpm" />
+          <Metric label="Blood Pressure" value={v.bloodPressure} unit="" />
+          <Metric label="Resp. Rate" value={v.respRate} unit="/min" />
+          <Metric label="SpO₂" value={v.spo2} unit="%" />
+          <Metric label="Temp" value={v.tempC} unit="°C" />
+          <Metric label="Pain" value={v.pain} unit="/10" />
         </div>
       </div>
 
       {/* Curis's satchel — the order */}
       <div className={`rounded-[2rem] p-6 md:p-8 shadow-xl ${t.boxLight}`}>
-        <div className="text-xs font-black uppercase tracking-[0.2em] mb-4" style={{ color: '#B8942A' }}>🎒 Curis's Satchel — write the order</div>
+        <div className="text-xs font-black uppercase tracking-[0.2em] mb-4" style={{ color: '#B8942A' }}>🎒 Curis's Satchel — decide the first step</div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <Select label="Drug" value={drug} onChange={setDrug} options={scenario.drugs.map((d) => d.name)} t={t} hint={scenario.drugs.find((d) => d.name === drug)?.klass} />
-          <Select label="Route" value={route} onChange={setRoute} options={scenario.routes} t={t} />
-          <Select label="Dose" value={dose} onChange={setDose} options={scenario.doses} t={t} />
+          <Select label="Intervention" value={intervention} onChange={setIntervention} options={INTERVENTIONS} t={t} />
+          <Select label="Route" value={route} onChange={setRoute} options={ROUTES} t={t} />
+          <Select label="Timing" value={timing} onChange={setTiming} options={TIMINGS} t={t} />
         </div>
 
-        {!outcome ? (
+        {!verdict ? (
           <button
             onClick={administer}
-            disabled={!drug || !route || !dose}
-            className="mt-6 w-full rounded-full py-4 font-black text-lg text-[#0C0D0E] shadow-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            disabled={!intervention || !route || !timing}
+            className="mt-6 w-full rounded-full py-4 font-black text-lg text-[#20302A] shadow-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed"
             style={{ backgroundColor: GOLD }}
           >
             Administer →
           </button>
         ) : (
           <div className="mt-6">
-            <div className="rounded-2xl p-5 border-2" style={{ borderColor: verdictStyle[outcome.verdict].color }}>
-              <div className="font-black text-lg mb-1" style={{ color: verdictStyle[outcome.verdict].color }}>
-                {verdictStyle[outcome.verdict].label}
-              </div>
-              <p className={`text-sm ${t.text}`}>{outcome.message}</p>
-              {outcome.verdict === 'safe' && awarded && (
-                <p className="text-xs font-bold mt-2" style={{ color: GOLD }}>+25 Research Credits</p>
+            <div className="rounded-2xl p-5 border-2" style={{ borderColor: toneColor[verdict.tone] }}>
+              <div className="font-black text-lg mb-1" style={{ color: toneColor[verdict.tone] }}>{verdict.headline}</div>
+              {verdict.misses.length > 0 && (
+                <ul className={`text-sm mb-3 space-y-0.5 ${t.text}`}>
+                  {verdict.misses.map((m, i) => <li key={i}>• {m}</li>)}
+                </ul>
               )}
+              <p className={`text-sm ${t.text}`}>{labCase.debrief}</p>
+              {awarded && <p className="text-xs font-bold mt-2" style={{ color: GOLD }}>+25 Research Credits</p>}
             </div>
             <button onClick={reset} className={`mt-4 w-full rounded-full py-3 font-bold border-2 ${t.text}`} style={{ borderColor: GOLD }}>
               Try a different order
@@ -173,15 +155,26 @@ export default function TreatmentLab({ t, onExit }: Props) {
         )}
 
         <p className={`mt-4 text-xs ${t.text} opacity-60`}>
-          Judged on safe, appropriate first-line choices — there's more than one reasonable answer. (Educational scenario, not medical advice.)
+          Judged on safe, sensible first steps — there's often more than one reasonable answer. (Educational scenario, not medical advice.)
         </p>
+      </div>
+    </Frame>
+  );
+}
+
+function Metric({ label, value, unit }: { label: string; value: string | number; unit: string }) {
+  return (
+    <div className="rounded-2xl bg-black/30 px-4 py-3">
+      <div className="text-[10px] font-bold uppercase tracking-widest text-white/40">{label}</div>
+      <div className="font-mono text-3xl font-black tabular-nums" style={{ color: READOUT }}>
+        {value}{unit && <span className="text-sm font-semibold text-white/40 ml-1">{unit}</span>}
       </div>
     </div>
   );
 }
 
-function Select({ label, value, onChange, options, t, hint }: {
-  label: string; value: string; onChange: (v: string) => void; options: string[]; t: Theme; hint?: string;
+function Select({ label, value, onChange, options, t }: {
+  label: string; value: string; onChange: (v: string) => void; options: readonly string[]; t: Theme;
 }) {
   return (
     <label className="block">
@@ -189,12 +182,11 @@ function Select({ label, value, onChange, options, t, hint }: {
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-1 w-full rounded-xl bg-white/60 backdrop-blur border-2 border-white/70 px-4 py-3 text-[#0C0D0E] font-semibold focus:outline-none focus:border-[#D4AF37]"
+        className="mt-1 w-full rounded-xl bg-white/60 backdrop-blur border-2 border-white/70 px-4 py-3 text-[#20302A] font-semibold focus:outline-none focus:border-[#D4AF37]"
       >
         <option value="">Select…</option>
         {options.map((o) => <option key={o} value={o}>{o}</option>)}
       </select>
-      {hint && <span className={`mt-1 block text-xs italic ${t.text} opacity-70`}>{hint}</span>}
     </label>
   );
 }
