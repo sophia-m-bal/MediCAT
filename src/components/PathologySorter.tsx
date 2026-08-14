@@ -1,0 +1,185 @@
+import { useState, useEffect } from 'react';
+import { useStatsContext } from '../context/StatsContext';
+import { monthIdForDate } from '../data/schedule';
+import { loadMonth } from '../data/months';
+
+interface Theme {
+  boxDark: string; boxDarkText: string; boxDarkAccent: string;
+  boxLight: string; title: string; headline: string; text: string; accentText: string;
+}
+
+interface Props {
+  t: Theme;
+  dateKey: string; // today's ISO date
+  onExit: () => void;
+}
+
+const GOLD = '#D4AF37';
+
+interface Card {
+  text: string;
+  fits: boolean;   // was this one of TODAY's patient's findings?
+  from: string;    // which diagnosis it actually belongs to
+}
+
+function shuffle<T>(arr: T[]): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+export default function PathologySorter({ t, dateKey, onExit }: Props) {
+  const { addResearchCredits } = useStatsContext();
+  const [diagnosis, setDiagnosis] = useState<string>('');
+  const [deck, setDeck] = useState<Card[] | null>(null);
+  const [idx, setIdx] = useState(0);
+  const [score, setScore] = useState(0);
+  const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const [slide, setSlide] = useState<'' | 'left' | 'right'>('');
+  const [awarded, setAwarded] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const month = await loadMonth(monthIdForDate(dateKey));
+      if (cancelled) return;
+      const today = month?.days[dateKey];
+      if (!month || !today || today.mode !== 'diagnose') { setDeck([]); return; }
+
+      setDiagnosis(today.title);
+      // "Fits" cards = today's five findings.
+      const fits: Card[] = today.symptoms.map((s) => ({ text: s, fits: true, from: today.title }));
+      // "Doesn't fit" cards = findings from OTHER diagnose days this month.
+      const others: Card[] = Object.values(month.days)
+        .filter((d) => d.mode === 'diagnose' && d.title !== today.title)
+        .flatMap((d) => d.symptoms.map((s) => ({ text: s, fits: false, from: d.title })));
+      const distractors = shuffle(others).slice(0, 5);
+      setDeck(shuffle([...fits, ...distractors]));
+    })();
+    return () => { cancelled = true; };
+  }, [dateKey]);
+
+  const answer = (saysFits: boolean) => {
+    if (!deck || feedback) return;
+    const card = deck[idx];
+    const correct = saysFits === card.fits;
+    if (correct) setScore((s) => s + 1);
+    setSlide(saysFits ? 'right' : 'left');
+    setFeedback({
+      ok: correct,
+      text: card.fits
+        ? (correct ? "Yes — that was one of this patient's findings." : `Actually yes — that was one of this patient's findings.`)
+        : (correct ? `Right — that's a finding of ${card.from}, not this patient.` : `Not quite — that belongs to ${card.from}.`),
+    });
+  };
+
+  const next = () => {
+    if (!deck) return;
+    setFeedback(null);
+    setSlide('');
+    if (idx + 1 >= deck.length) {
+      // finished
+      if (!awarded) { addResearchCredits(15); setAwarded(true); }
+      setIdx(deck.length); // sentinel for done
+    } else {
+      setIdx((i) => i + 1);
+    }
+  };
+
+  const restart = () => { setIdx(0); setScore(0); setFeedback(null); setSlide(''); if (deck) setDeck(shuffle(deck)); };
+
+  const Frame = ({ children }: { children: React.ReactNode }) => (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className={`text-3xl md:text-4xl font-black tracking-tighter ${t.title}`}>↔️ Pathology Sorter</h1>
+        <button onClick={onExit} className={`text-sm font-bold underline underline-offset-4 ${t.accentText} hover:opacity-80`}>← Exit</button>
+      </div>
+      {children}
+    </div>
+  );
+
+  if (deck === null) return <Frame><p className={t.text}>Shuffling the chart…</p></Frame>;
+  if (deck.length === 0) {
+    return (
+      <Frame>
+        <div className={`rounded-[2rem] p-8 text-center ${t.boxLight}`}>
+          <p className={`font-bold ${t.title}`}>No findings to sort today.</p>
+          <p className={`text-sm mt-1 ${t.text}`}>The Pathology Sorter runs on weekday diagnosis days.</p>
+        </div>
+      </Frame>
+    );
+  }
+
+  // Finished screen
+  if (idx >= deck.length) {
+    const pct = Math.round((score / deck.length) * 100);
+    return (
+      <Frame>
+        <div className={`rounded-[2.5rem] p-10 text-center shadow-2xl border-2 ${t.boxLight}`} style={{ borderColor: `${GOLD}80` }}>
+          <div className="text-6xl font-black" style={{ color: GOLD }}>{score}/{deck.length}</div>
+          <p className={`mt-2 text-lg font-bold ${t.title}`}>
+            {pct === 100 ? 'Perfect chart.' : pct >= 70 ? 'Sharp eye.' : 'Keep at it — the reveals teach the neighbours.'}
+          </p>
+          {awarded && <p className="text-sm font-bold mt-2" style={{ color: GOLD }}>+15 Research Credits</p>}
+          <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+            <button onClick={restart} className="rounded-full px-6 py-3 font-bold text-[#20302A]" style={{ backgroundColor: GOLD }}>Play again</button>
+            <button onClick={onExit} className={`rounded-full px-6 py-3 font-bold border-2 ${t.text}`} style={{ borderColor: GOLD }}>Back to the arcade</button>
+          </div>
+        </div>
+      </Frame>
+    );
+  }
+
+  const card = deck[idx];
+
+  return (
+    <Frame>
+      <p className={`text-lg font-light ${t.text}`}>
+        Did <strong className={t.title}>today's {diagnosis}</strong> patient present with this finding?
+      </p>
+
+      <div className="flex items-center justify-between text-sm">
+        <span className={`font-bold ${t.headline}`}>Card {idx + 1} of {deck.length}</span>
+        <span className={`font-bold ${t.headline}`}>Score {score}</span>
+      </div>
+
+      {/* The finding card */}
+      <div
+        className={`rounded-[2rem] p-10 shadow-2xl min-h-[9rem] flex items-center justify-center text-center transition-all duration-300 ${t.boxDark} ${
+          slide === 'left' ? '-translate-x-8 opacity-0' : slide === 'right' ? 'translate-x-8 opacity-0' : ''
+        }`}
+      >
+        <p className="text-xl md:text-2xl font-light text-white">{card.text}</p>
+      </div>
+
+      {feedback ? (
+        <div className="text-center space-y-4">
+          <p className={`font-bold ${feedback.ok ? 'text-emerald-600' : 'text-red-600'}`}>
+            {feedback.ok ? '✓ ' : '✕ '}{feedback.text}
+          </p>
+          <button onClick={next} className="rounded-full px-8 py-3 font-black text-[#20302A] shadow-lg" style={{ backgroundColor: GOLD }}>
+            {idx + 1 >= deck.length ? 'See your score →' : 'Next finding →'}
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-4">
+          <button onClick={() => answer(false)}
+            className="rounded-2xl py-5 font-black text-lg border-2 border-red-400/60 text-red-500 hover:bg-red-500/10 transition-all">
+            ← Doesn't fit
+          </button>
+          <button onClick={() => answer(true)}
+            className="rounded-2xl py-5 font-black text-lg border-2 border-emerald-400/60 text-emerald-600 hover:bg-emerald-500/10 transition-all">
+            Fits →
+          </button>
+        </div>
+      )}
+
+      <p className={`text-xs ${t.text} opacity-60`}>
+        "Fits" = a finding this patient actually reported. The others belong to different conditions this month.
+      </p>
+    </Frame>
+  );
+}

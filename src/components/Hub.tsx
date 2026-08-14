@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { miniGames } from '../data/hubContent';
 import { ethicsForMonth } from '../data/ethics';
 import TreatmentLab from './TreatmentLab';
+import PathologySorter from './PathologySorter';
 
 interface Theme {
   bg: string; boxDark: string; boxDarkText: string; boxDarkAccent: string;
@@ -227,6 +228,8 @@ export default function Hub({ t, displayName, month, dateKey, mode, topic, categ
         {view === 'sims' && (
           activeSim === 'treatment' ? (
             <TreatmentLab t={t} dateKey={dateKey} onExit={() => setActiveSim(null)} />
+          ) : activeSim === 'pathology' ? (
+            <PathologySorter t={t} dateKey={dateKey} onExit={() => setActiveSim(null)} />
           ) : (
           <div className="space-y-8">
             <h1 className={`text-4xl font-black tracking-tighter ${t.title}`}>🎮 Clinical Simulations</h1>
@@ -235,7 +238,11 @@ export default function Hub({ t, displayName, month, dateKey, mode, topic, categ
             <div>
               <h3 className={`text-sm font-bold uppercase tracking-widest mb-4 ${t.headline}`}>🕹️ The Game Room</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {miniGames.map((g) => <Door key={g.title} t={t} icon={g.icon} title={g.title} desc={g.description} />)}
+                {mode === 'diagnose' && (
+                  <Door t={t} icon="↔️" title="Pathology Sorter" ready onClick={() => setActiveSim('pathology')}
+                    desc="Swipe findings in or out: which did today's patient actually present with?" />
+                )}
+                {miniGames.filter((g) => g.title !== 'Pathology Sorter').map((g) => <Door key={g.title} t={t} icon={g.icon} title={g.title} desc={g.description} />)}
               </div>
             </div>
 
