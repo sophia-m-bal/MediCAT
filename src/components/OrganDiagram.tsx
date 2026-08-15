@@ -10,6 +10,9 @@ interface Props {
   emoji: string;
   name: string;
   t: Theme;
+  /** When true, fills its parent (used as a pane inside another card) instead
+   *  of a standalone, max-width-capped, bordered square. */
+  embedded?: boolean;
 }
 
 const GOLD = '#D4AF37';
@@ -19,15 +22,17 @@ const GOLD = '#D4AF37';
  * square frame sized to the (square) art. Falls back to a dashed placeholder
  * with the theme emoji until the image exists.
  */
-export default function OrganDiagram({ src, emoji, name, t }: Props) {
+export default function OrganDiagram({ src, emoji, name, t, embedded = false }: Props) {
   const [failed, setFailed] = useState(false);
 
   return (
     <div
-      className={`aspect-square w-full max-w-sm mx-auto rounded-[2rem] shadow-inner flex flex-col items-center justify-center gap-3 overflow-hidden backdrop-blur-sm ${
-        failed ? 'border-2 border-dashed' : 'border'
-      } ${t.boxLight}`}
-      style={{ borderColor: failed ? `${GOLD}66` : `${GOLD}33` }}
+      className={`aspect-square w-full flex flex-col items-center justify-center gap-3 overflow-hidden ${
+        embedded
+          ? ''
+          : `max-w-sm mx-auto rounded-[2rem] shadow-inner backdrop-blur-sm ${t.boxLight} ${failed ? 'border-2 border-dashed' : 'border'}`
+      }`}
+      style={embedded ? undefined : { borderColor: failed ? `${GOLD}66` : `${GOLD}33` }}
     >
       {failed ? (
         <>
