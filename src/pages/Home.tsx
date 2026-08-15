@@ -333,37 +333,33 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Active Department — copy on the left, month diagram anchored on the right */}
-            <div className="lg:col-span-2">
-              <div className={`h-full backdrop-blur-md rounded-[2.5rem] shadow-xl overflow-hidden flex flex-col sm:flex-row ${t.boxLight}`}>
-                <div className="flex-1 p-10 flex flex-col justify-center">
-                  <div className={`inline-block self-start px-4 py-1.5 mb-6 rounded-full text-sm font-bold uppercase tracking-wider ${t.boxDark} text-white`}>
-                    Active Department
-                  </div>
-                  <h2 className={`text-3xl font-bold mb-4 ${t.title}`}>{activeTheme.emoji} {activeTheme.name}</h2>
-                  <p className={`text-lg leading-relaxed font-light ${t.text}`}>
-                    Welcome to this month's clinical rotation. Review the primary pathology concepts
-                    associated with this system to prepare for your diagnostic rounds.
-                  </p>
-                </div>
-
-                {/* Squishy organ diagram (falls back to a placeholder until added) */}
-                <div className="sm:w-2/5 shrink-0 flex items-center justify-center p-6 border-t sm:border-t-0 sm:border-l border-[#D4AF37]/20 bg-black/[0.03]">
-                  <OrganDiagram
-                    key={themeForMonth(activeMonth).image}
-                    src={themeForMonth(activeMonth).image}
-                    emoji={activeTheme.emoji}
-                    name={activeTheme.name}
-                    t={t}
-                    embedded
-                  />
-                </div>
-              </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+            {/* Hero: the month's squishy organ diagram, sized to its own square */}
+            <div className={`rounded-[2.5rem] shadow-xl overflow-hidden backdrop-blur-md flex items-center justify-center p-8 ${t.boxLight}`}>
+              <OrganDiagram
+                key={themeForMonth(activeMonth).image}
+                src={themeForMonth(activeMonth).image}
+                emoji={activeTheme.emoji}
+                name={activeTheme.name}
+                t={t}
+                embedded
+              />
             </div>
 
-            <div className="h-full">
-              <div className={`h-full p-10 rounded-[2.5rem] shadow-2xl relative overflow-hidden flex flex-col justify-center ${t.boxDark}`}>
+            {/* Right: department briefing stacked above today's CTA */}
+            <div className="flex flex-col gap-8">
+              <div className={`backdrop-blur-md p-8 rounded-[2.5rem] shadow-xl ${t.boxLight}`}>
+                <div className={`inline-block px-4 py-1.5 mb-5 rounded-full text-sm font-bold uppercase tracking-wider ${t.boxDark} text-white`}>
+                  Active Department
+                </div>
+                <h2 className={`text-3xl font-bold mb-4 ${t.title}`}>{activeTheme.emoji} {activeTheme.name}</h2>
+                <p className={`text-lg leading-relaxed font-light ${t.text}`}>
+                  Welcome to this month's clinical rotation. Review the primary pathology concepts
+                  associated with this system to prepare for your diagnostic rounds.
+                </p>
+              </div>
+
+              <div className={`flex-1 p-10 rounded-[2.5rem] shadow-2xl relative overflow-hidden flex flex-col justify-center ${t.boxDark}`}>
                 <div className="relative z-10">
                   <div className={`w-16 h-16 rounded-3xl flex items-center justify-center mb-8 ${t.accentBadge}`}>
                     <span className="text-3xl">⚕️</span>
