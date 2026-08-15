@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { miniGames } from '../data/hubContent';
 import { ethicsForMonth } from '../data/ethics';
+import { supabase } from '../lib/supabase';
+import { loadCulture } from '../data/culture';
+import type { CultureData } from '../data/culture';
 import TreatmentLab from './TreatmentLab';
 import PathologySorter from './PathologySorter';
 
@@ -174,13 +177,7 @@ export default function Hub({ t, displayName, month, dateKey, mode, topic, categ
           <div className="space-y-6">
             <h1 className={`text-4xl font-black tracking-tighter ${t.title}`}>🎭 Culture & Society</h1>
 
-            <div className={`rounded-[2.5rem] p-8 shadow-2xl border-2 ${t.boxLight}`} style={{ borderColor: `${GOLD}80` }}>
-              <span className="text-xs font-black uppercase tracking-[0.2em]" style={{ color: '#B8942A' }}>Today · {topic}</span>
-              <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Placeholder label="🎬 Media & film picks" />
-                <Placeholder label="⭐ Famous faces" />
-              </div>
-            </div>
+            <CultureSection t={t} dateKey={dateKey} topic={topic} />
 
             <Card>
               <SectionTitle>⚖️ The Ethics Lab</SectionTitle>
@@ -291,6 +288,89 @@ function Door({ t, icon, title, desc, wide, ready, onClick }: {
     : <div className={cls}>{inner}</div>;
 }
 
+// ── Culture & Society: The Media Lens + Famous Faces (loaded per month) ────
+function CultureSection({ t, dateKey, topic }: { t: Theme; dateKey: string; topic: string }) {
+  const [data, setData] = useState<CultureData | null | undefined>(undefined);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const c = await loadCulture(dateKey.slice(0, 7));
+      if (!cancelled) setData(c);
+    })();
+    return () => { cancelled = true; };
+  }, [dateKey]);
+
+  if (data === undefined) return <div className={`rounded-[2rem] p-8 ${t.boxLight} ${t.text}`}>Loading the shelf…</div>;
+  if (!data) {
+    return (
+      <div className={`rounded-[2rem] p-8 shadow-2xl border-2 ${t.boxLight}`} style={{ borderColor: `${GOLD}80` }}>
+        <span className="text-xs font-black uppercase tracking-[0.2em]" style={{ color: '#B8942A' }}>Today · {topic}</span>
+        <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+          {['🎬 Media & film picks', '⭐ Famous faces'].map((label) => (
+            <div key={label} className={`rounded-2xl p-6 border-2 border-dashed ${t.boxDark} flex items-center justify-center text-center`} style={{ borderColor: `${GOLD}40` }}>
+              <span className={`text-sm font-semibold uppercase tracking-widest ${t.boxDarkText}`}>{label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // Only publish faces with a verified, sourced disclosure (AUTHORING.md §2.3).
+  const faces = data.faces.filter((f) => f.verified);
+  const today = (rd?: string) => rd === dateKey;
+
+  return (
+    <>
+      {/* The Media Lens */}
+      <div className={`rounded-[2rem] p-8 shadow-xl ${t.boxLight}`}>
+        <h3 className={`text-2xl font-black mb-1 ${t.title}`}>🎬 The Media Lens</h3>
+        <p className={`text-sm mb-5 ${t.text} opacity-70`}>Films, documentaries, and books on this month's theme.</p>
+        <div className="space-y-3">
+          {data.media.map((m) => (
+            <div key={m.title} className={`rounded-2xl p-5 ${t.boxDark} ${today(m.relatedDay) ? 'ring-2' : ''}`} style={today(m.relatedDay) ? { boxShadow: `inset 0 0 0 2px ${GOLD}` } : undefined}>
+              <div className="flex items-center gap-2 mb-1 flex-wrap">
+                <span className={`text-xs font-bold uppercase tracking-widest px-2 py-0.5 rounded-full ${t.accentBadge}`}>{m.medium}</span>
+                <span className="font-black text-white">{m.title}</span>
+                <span className="text-white/40 text-sm">({m.year}) · {m.creator}</span>
+                {today(m.relatedDay) && <span className="text-xs font-black" style={{ color: GOLD }}>· TODAY'S CASE</span>}
+              </div>
+              <p className={`text-sm ${t.boxDarkText}`}>{m.blurb}</p>
+              {m.note && <p className="text-xs mt-2 italic" style={{ color: GOLD }}>{m.note}</p>}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Famous Faces */}
+      <div className={`rounded-[2rem] p-8 shadow-xl ${t.boxLight}`}>
+        <h3 className={`text-2xl font-black mb-1 ${t.title}`}>⭐ Famous Faces</h3>
+        <p className={`text-sm mb-5 ${t.text} opacity-70`}>People who have lived with these conditions, in their own words or the historical record.</p>
+        <div className="space-y-4">
+          {faces.map((f) => (
+            <div key={f.name} className={`rounded-2xl p-5 ${t.boxDark} ${today(f.relatedDay) ? 'ring-2' : ''}`} style={today(f.relatedDay) ? { boxShadow: `inset 0 0 0 2px ${GOLD}` } : undefined}>
+              <div className="flex items-baseline gap-2 flex-wrap">
+                <span className="font-black text-white text-lg">{f.name}</span>
+                {f.lived && <span className="text-white/40 text-sm">{f.lived}</span>}
+                <span className="text-xs font-bold uppercase tracking-widest" style={{ color: GOLD }}>{f.condition}</span>
+                {today(f.relatedDay) && <span className="text-xs font-black" style={{ color: GOLD }}>· TODAY'S CASE</span>}
+              </div>
+              <p className={`text-xs mb-2 ${t.boxDarkAccent}`}>{f.knownFor}</p>
+              <p className={`text-sm ${t.boxDarkText}`}>{f.story}</p>
+              {f.source && (
+                <a href={f.source} target="_blank" rel="noreferrer" className="text-xs mt-2 inline-block underline" style={{ color: GOLD }}>
+                  Source ↗
+                </a>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+
 // ── The scrollable archive of previous rotations (placeholder rows) ────────
 function Archive({ t }: { t: Theme }) {
   const [open, setOpen] = useState<number | null>(null);
@@ -316,11 +396,45 @@ function Archive({ t }: { t: Theme }) {
 }
 
 // ── The Ethics Lab moral-dilemma poll (monthly, interactive) ───────────────
+// Tallies are REAL when Supabase is configured: every vote is inserted into
+// ethics_votes and the shown percentages are computed from the ethics_tally
+// aggregate (see supabase/schema.sql). Without a backend, or on any error, it
+// degrades to an illustrative split so the UI still works in guest mode.
+const ETHICS_FALLBACK = { a: 62, b: 38 };
+
 function EthicsPoll({ t, month }: { t: Theme; month: number }) {
   const [voted, setVoted] = useState<'a' | 'b' | null>(null);
+  const [counts, setCounts] = useState<{ a: number; b: number } | null>(null);
+  const [live, setLive] = useState(false); // did the tally come from real votes?
   const dilemma = ethicsForMonth(month);
-  // Placeholder tallies; real polling would aggregate across players.
-  const results = { a: 62, b: 38 };
+
+  const vote = async (choice: 'a' | 'b') => {
+    if (voted) return;
+    setVoted(choice);
+    if (!supabase) return; // guest mode → illustrative split, no write
+    try {
+      const ins = await supabase.from('ethics_votes').insert({ poll: month, choice });
+      if (ins.error) throw ins.error;
+      const { data, error } = await supabase.rpc('ethics_tally', { p_poll: month });
+      if (error || !data) throw error ?? new Error('no tally');
+      const a = Number((data as { a?: number }).a ?? 0);
+      const b = Number((data as { b?: number }).b ?? 0);
+      setCounts({ a, b });
+      setLive(true);
+    } catch {
+      // Table/function not deployed yet, or offline — stay on the illustrative
+      // split rather than surfacing an error for a low-stakes poll.
+      setLive(false);
+    }
+  };
+
+  // Percentages: from real counts when live, else the illustrative constant.
+  const total = counts ? counts.a + counts.b : 0;
+  const pct = (id: 'a' | 'b'): number => {
+    if (live && counts && total > 0) return Math.round((counts[id] / total) * 100);
+    return ETHICS_FALLBACK[id];
+  };
+
   const options: { id: 'a' | 'b'; label: string }[] = [
     { id: 'a', label: dilemma.optionA },
     { id: 'b', label: dilemma.optionB },
@@ -332,20 +446,26 @@ function EthicsPoll({ t, month }: { t: Theme; month: number }) {
       </p>
       <div className="space-y-3">
         {options.map((o) => (
-          <button key={o.id} onClick={() => setVoted(o.id)}
+          <button key={o.id} onClick={() => vote(o.id)} disabled={!!voted}
             className={`w-full text-left rounded-2xl px-5 py-4 font-semibold transition-all relative overflow-hidden ${t.boxDark}`}
             style={voted === o.id ? { boxShadow: `inset 0 0 0 2px ${GOLD}` } : undefined}>
             {voted && (
-              <span className="absolute inset-y-0 left-0" style={{ width: `${results[o.id]}%`, backgroundColor: `${GOLD}22` }} />
+              <span className="absolute inset-y-0 left-0" style={{ width: `${pct(o.id)}%`, backgroundColor: `${GOLD}22` }} />
             )}
             <span className="relative flex justify-between text-white/90">
               <span>{o.label}</span>
-              {voted && <span className="font-black" style={{ color: GOLD }}>{results[o.id]}%</span>}
+              {voted && <span className="font-black" style={{ color: GOLD }}>{pct(o.id)}%</span>}
             </span>
           </button>
         ))}
       </div>
-      {voted && <p className={`mt-4 text-xs ${t.text} opacity-70`}>Thanks for voting — tallies are illustrative for now.</p>}
+      {voted && (
+        <p className={`mt-4 text-xs ${t.text} opacity-70`}>
+          {live
+            ? `Thanks for voting — ${total.toLocaleString()} ${total === 1 ? 'response' : 'responses'} so far.`
+            : 'Thanks for voting — tallies are illustrative until the poll backend is live.'}
+        </p>
+      )}
     </div>
   );
 }

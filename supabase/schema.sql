@@ -63,3 +63,41 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- ── Ethics Lab poll ──────────────────────────────────────────────────────────
+-- Every vote on a monthly moral dilemma is one row. `poll` is the month index
+-- (0 = January .. 11 = December); the dilemma is the same each year, so votes
+-- accumulate per organ-system month. Voting is open to guests (anon) — it's a
+-- low-stakes opinion poll, not tied to accounts. Raw rows are never exposed;
+-- the client only reads aggregate counts through ethics_tally().
+create table if not exists public.ethics_votes (
+  id         uuid primary key default gen_random_uuid(),
+  poll       int  not null,
+  choice     text not null check (choice in ('a', 'b')),
+  created_at timestamptz not null default now()
+);
+
+alter table public.ethics_votes enable row level security;
+
+-- Anyone may cast a vote; nobody may read, update or delete raw rows.
+drop policy if exists "ethics vote insert" on public.ethics_votes;
+create policy "ethics vote insert" on public.ethics_votes
+  for insert to anon, authenticated
+  with check (choice in ('a', 'b'));
+
+-- Aggregate tally, exposed as an RPC so raw votes stay private.
+create or replace function public.ethics_tally(p_poll int)
+returns json
+language sql
+security definer
+set search_path = public
+as $$
+  select json_build_object(
+    'a', count(*) filter (where choice = 'a'),
+    'b', count(*) filter (where choice = 'b')
+  )
+  from public.ethics_votes
+  where poll = p_poll;
+$$;
+
+grant execute on function public.ethics_tally(int) to anon, authenticated;
