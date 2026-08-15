@@ -44,7 +44,9 @@ function saveGame(dateKey: string, state: SavedGame) {
   localStorage.setItem(STORAGE_KEY + dateKey, JSON.stringify(state));
 }
 
-export function useGame(diseaseName: string | null, maxAttempts = 5, mode: 'diagnose' | 'wellness' = 'diagnose', accepts: string[] = []) {
+// `_mode` is retained for call-site compatibility; both formats now play the
+// same guessing game, so points are awarded on the guess for either one.
+export function useGame(diseaseName: string | null, maxAttempts = 5, _mode: 'diagnose' | 'wellness' = 'diagnose', accepts: string[] = []) {
   const dateKey = getDateKey();
   const { addDiagnosticPoints, addResearchCredits, recordLoss, isAccount } = useStatsContext();
 
@@ -110,14 +112,10 @@ export function useGame(diseaseName: string | null, maxAttempts = 5, mode: 'diag
     if (wordBankCompleted) return; // idempotent — never double-award on revisit
     setWordBankCompleted(true);
     addResearchCredits(50);
-    // Wellness days have no guessing step, so completing the report IS the win:
-    // award full daily points (diagnose days award them in submitGuess instead).
-    if (mode === 'wellness') {
-      setPointsEarned(maxAttempts);
-      addDiagnosticPoints(isAccount ? maxAttempts : 0);
-    }
+    // Points are awarded on the correct guess (submitGuess) for both formats;
+    // the report just grants research credits.
     setPhase('complete');
-  }, [wordBankCompleted, addResearchCredits, mode, maxAttempts, isAccount, addDiagnosticPoints]);
+  }, [wordBankCompleted, addResearchCredits]);
 
   const attemptsLeft = maxAttempts - guesses.length;
 

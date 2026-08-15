@@ -149,7 +149,7 @@ export default function Home() {
   const isWellness = daily?.gameType === 'wellness';
 
   const [searchInput, setSearchInput] = useState('');
-  const { phase, guesses: guessResults, solved, wordBankCompleted, pointsEarned, submitGuess, completeWordBank } = useGame(
+  const { phase, guesses: guessResults, solved, pointsEarned, submitGuess, completeWordBank } = useGame(
     daily?.name ?? null,
     daily?.hintCount ?? 5,
     daily?.gameType ?? 'diagnose',
@@ -367,12 +367,12 @@ export default function Home() {
                   </h3>
                   <p className={`text-lg mb-10 font-light leading-relaxed ${t.boxDarkText}`}>
                     {isWellness
-                      ? 'No guessing today — read the key facts, then complete the report to earn your points and research credits.'
+                      ? "You have 5 attempts to name today's health concept from the clues. Solving it unlocks your wellness report."
                       : "You have 5 attempts to diagnose today's case. Successfully solving the puzzle will unlock your post-diagnosis research narrative."}
                   </p>
 
-                  <button onClick={() => setScreen(isWellness ? 'wellness' : 'diagnosle')} className={`w-full py-5 font-black text-lg rounded-full shadow-lg transition-all duration-300 transform hover:-translate-y-1 flex items-center justify-center gap-3 ${t.accentBg}`}>
-                    {isWellness ? 'Open Wellness Report' : 'Open Daily Case'}
+                  <button onClick={() => setScreen('diagnosle')} className={`w-full py-5 font-black text-lg rounded-full shadow-lg transition-all duration-300 transform hover:-translate-y-1 flex items-center justify-center gap-3 ${t.accentBg}`}>
+                    {isWellness ? 'Open Wellness Case' : 'Open Daily Case'}
                     <span className="text-2xl leading-none transition-transform group-hover:translate-x-1">→</span>
                   </button>
                 </div>
@@ -460,7 +460,7 @@ export default function Home() {
                     type="text"
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
-                    placeholder="Search database for diagnosis..."
+                    placeholder={isWellness ? 'Search database for the concept...' : 'Search database for diagnosis...'}
                     className="w-full bg-black/20 border-2 border-black/30 rounded-2xl px-6 py-5 text-white placeholder-white/40 focus:outline-none focus:border-white/30 transition-all text-lg font-medium shadow-inner"
                   />
                   
@@ -482,10 +482,14 @@ export default function Home() {
                 
                 <div className="text-center p-8 bg-black/20 rounded-2xl border border-black/10 shadow-inner">
                   <h3 className="text-2xl font-black text-white mb-3">
-                    {solved ? 'Diagnosis Confirmed.' : 'Patient File Closed.'}
+                    {solved ? (isWellness ? 'Got it.' : 'Diagnosis Confirmed.') : isWellness ? 'Concept Revealed.' : 'Patient File Closed.'}
                   </h3>
                   <p className={`mb-6 ${t.boxDarkText}`}>
-                    {solved ? 'Excellent work. The patient is awaiting your research narrative.' : `The correct diagnosis was ${daily?.name}.`}
+                    {solved
+                      ? isWellness
+                        ? 'Nicely done. Complete the report to lock in your points.'
+                        : 'Excellent work. The patient is awaiting your research narrative.'
+                      : `The correct answer was ${daily?.name}.`}
                   </p>
 
                   {solved && (
@@ -533,63 +537,6 @@ export default function Home() {
 
             </div>
           </div>
-        </div>
-      )}
-
-      {/* Wellness screen — no guessing; key facts + report, opened directly */}
-      {screen === 'wellness' && (
-        <div className="max-w-2xl mx-auto p-4 py-12 animate-[fadeIn_0.5s_ease-out] space-y-6">
-          <div className={`rounded-[2.5rem] shadow-2xl overflow-hidden ${t.boxDark}`}>
-            <div className="bg-black/20 px-8 py-6 border-b border-black/20">
-              <div className={`font-bold tracking-widest text-xs uppercase mb-1 ${t.boxDarkAccent}`}>
-                Wellness & Research
-              </div>
-              <h2 className="text-2xl font-black text-white">{daily?.name}</h2>
-            </div>
-            <div className="p-8 md:p-10">
-              <h3 className={`text-sm font-bold uppercase tracking-widest mb-4 ${t.boxDarkAccent}`}>Key Facts:</h3>
-              <ul className="space-y-4 bg-black/20 p-6 rounded-2xl border border-black/10">
-                {daily?.symptoms?.map((fact, i) => (
-                  <li key={i} className="flex items-start gap-4 text-lg text-white/90 font-light leading-relaxed">
-                    <span className={`font-black mt-1 ${t.boxDarkAccent}`}>{i + 1}.</span> {fact}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          {daily?.hasContent && !wordBankCompleted ? (
-            <NarrativeReport
-              daily={{
-                symptoms: daily.symptoms,
-                narrative: daily.narrative!,
-                blanks: daily.blanks!,
-                wordBank: daily.wordBank!,
-              }}
-              t={t}
-              onComplete={() => { completeWordBank(); setNarrativeDone(true); setScreen('grade'); }}
-            />
-          ) : (
-            <div className={`rounded-[2.5rem] shadow-2xl p-8 text-center ${t.boxDark}`}>
-              {wordBankCompleted ? (
-                <>
-                  <div className="text-4xl mb-3">✓</div>
-                  <h3 className="text-xl font-black text-white mb-2">Report Complete</h3>
-                  <p className={`text-sm mb-6 ${t.boxDarkText}`}>You've finished today's wellness report.</p>
-                </>
-              ) : (
-                <p className={`text-sm italic mb-6 ${t.boxDarkText}`}>
-                  Today's full wellness report is coming soon.
-                </p>
-              )}
-              <button
-                onClick={() => { setNarrativeDone(wordBankCompleted); setScreen(wordBankCompleted ? 'grade' : 'hub'); }}
-                className={`w-full md:w-auto px-8 py-4 font-bold rounded-full transition-all shadow-lg ${t.accentBg}`}
-              >
-                {wordBankCompleted ? 'See Your Grade →' : 'Proceed to Home →'}
-              </button>
-            </div>
-          )}
         </div>
       )}
 

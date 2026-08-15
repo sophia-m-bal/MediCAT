@@ -82,7 +82,9 @@ export function useDaily(): DailyState {
       const trivia = triviaMap?.[iso];
 
       const category = categoryForDate(iso);
-      const hintCount = entry.mode === 'diagnose' ? 5 : 3;
+      // Both formats run the 5-clue / 5-attempt guessing game: diagnose days
+      // guess the ailment, wellness days guess the health concept.
+      const hintCount = 5;
       // Search pool = every same-mode day's title plus its accepted alternates,
       // so common names (e.g. "black eye") are findable, not just clinical titles.
       const pool = Array.from(
@@ -111,22 +113,21 @@ export function useDaily(): DailyState {
         wordBank: entry.wordBank.length ? entry.wordBank : undefined,
       };
 
-      const symptoms =
-        entry.mode === 'diagnose'
-          ? entry.symptoms.length
-            ? entry.symptoms.map((s) => maskAnswer(s, entry.title))
-            : [
-                'Vitals are stable. Attending physician notes pending.',
-                'Patient reports general discomfort.',
-                `Hint: This diagnosis begins with '${entry.title.charAt(0)}'.`,
-              ]
-          : entry.symptoms.length
-            ? entry.symptoms
-            : [
-                "Today's wellness insight is being prepared.",
-                'Check back soon.',
-                `Topic: ${entry.title}`,
-              ];
+      // Clues are masked so the answer never leaks into the text the player
+      // reads before guessing — for both diagnose and wellness days.
+      const symptoms = entry.symptoms.length
+        ? entry.symptoms.map((s) => maskAnswer(s, entry.title))
+        : entry.mode === 'diagnose'
+          ? [
+              'Vitals are stable. Attending physician notes pending.',
+              'Patient reports general discomfort.',
+              `Hint: This diagnosis begins with '${entry.title.charAt(0)}'.`,
+            ]
+          : [
+              "Today's wellness insight is being prepared.",
+              'Check back soon.',
+              `Hint: This concept begins with '${entry.title.charAt(0)}'.`,
+            ];
 
       setDaily({ ...base, symptoms });
       setLoading(false);
