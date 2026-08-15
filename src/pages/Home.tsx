@@ -236,7 +236,7 @@ export default function Home() {
                 <ul className="space-y-4 text-base font-medium text-slate-700 md:text-lg">
                   <li className="flex items-baseline gap-3 border-b border-dashed border-slate-200 pb-4">
                     <span className="w-36 shrink-0 whitespace-nowrap font-bold text-slate-900">📋 Patient File:</span>
-                    <span className="flex-1">You will open the app to a new patient file with 3 cryptic symptoms.</span>
+                    <span className="flex-1">You will open the app to a new patient file — five cryptic symptoms, revealed one at a time as you guess.</span>
                   </li>
                   <li className="flex items-baseline gap-3 border-b border-dashed border-slate-200 pb-4">
                     <span className="w-36 shrink-0 whitespace-nowrap font-bold text-slate-900">🗓️ Context:</span>
