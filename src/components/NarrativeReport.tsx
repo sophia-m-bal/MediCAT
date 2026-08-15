@@ -48,6 +48,19 @@ export default function NarrativeReport({ daily, t, onComplete }: Props) {
     return result;
   }, [daily.narrative, daily.blanks.length]);
 
+  // The authored wordBank lists the correct answers first, in blank order, so
+  // render a shuffled copy — otherwise the solution reads straight off the top.
+  // Memoized on the source array (a stable ref) so it doesn't reshuffle on every
+  // keystroke/drag re-render.
+  const wordBank = useMemo(() => {
+    const a = [...daily.wordBank];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }, [daily.wordBank]);
+
   const placedWords = filled.filter((w): w is string => w !== null);
 
   const resetSubmission = () => {
@@ -191,7 +204,7 @@ export default function NarrativeReport({ daily, t, onComplete }: Props) {
             Word Bank
           </div>
           <div className="flex flex-wrap gap-2">
-            {daily.wordBank.map(word => {
+            {wordBank.map(word => {
               const isPlaced = placedWords.includes(word);
               const isSelected = selectedWord === word;
               return (
