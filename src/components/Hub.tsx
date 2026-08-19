@@ -4,6 +4,8 @@ import { ethicsForMonth } from '../data/ethics';
 import { supabase } from '../lib/supabase';
 import { loadCulture } from '../data/culture';
 import type { CultureData } from '../data/culture';
+import { loadManagement } from '../data/management';
+import type { ManagementCard } from '../data/management';
 import TreatmentLab from './TreatmentLab';
 import PathologySorter from './PathologySorter';
 
@@ -195,10 +197,7 @@ export default function Hub({ t, displayName, month, dateKey, mode, topic, categ
         {view === 'compass' && (
           <div className="space-y-6">
             <h1 className={`text-4xl font-black tracking-tighter ${t.title}`}>🧭 The Human Compass</h1>
-            <Card>
-              <SectionTitle>🏠 Daily Management</SectionTitle>
-              <Placeholder label="Actionable tips for living with today's condition" />
-            </Card>
+            <ManagementSection t={t} dateKey={dateKey} mode={mode} topic={topic} />
             <Card>
               <SectionTitle>💚 The Caregiver's Corner</SectionTitle>
               <Placeholder label="Mental-health resources & burnout support" />
@@ -286,6 +285,96 @@ function Door({ t, icon, title, desc, wide, ready, onClick }: {
   return ready && onClick
     ? <button onClick={onClick} className={`${cls} w-full transition-all hover:-translate-y-1`}>{inner}</button>
     : <div className={cls}>{inner}</div>;
+}
+
+// ── Human Compass: living-with-it management for today's case (per month) ──
+function ManagementSection({ t, dateKey, mode, topic }: { t: Theme; dateKey: string; mode: string; topic: string }) {
+  const [card, setCard] = useState<ManagementCard | null | undefined>(undefined);
+
+  useEffect(() => {
+    let cancelled = false;
+    // Cards exist only for weekday cases; wellness days have nothing to manage.
+    if (mode !== 'diagnose') { setCard(null); return; }
+    (async () => {
+      const data = await loadManagement(dateKey.slice(0, 7));
+      if (!cancelled) setCard(data?.[dateKey] ?? null);
+    })();
+    return () => { cancelled = true; };
+  }, [dateKey, mode]);
+
+  const Shell = ({ children }: { children: React.ReactNode }) => (
+    <div className={`rounded-[2rem] p-8 shadow-xl ${t.boxLight}`}>
+      <div className={`text-xs font-black uppercase tracking-[0.2em] mb-1 ${t.headline}`}>🏠 Daily Management</div>
+      <h3 className={`text-2xl font-black mb-5 ${t.title}`}>Living with today's case</h3>
+      {children}
+    </div>
+  );
+
+  if (card === undefined) return <Shell><p className={`${t.text} opacity-70`}>Loading today's care notes…</p></Shell>;
+  if (!card) {
+    return (
+      <Shell>
+        <p className={`${t.text} opacity-70`}>
+          {mode === 'diagnose'
+            ? `No management card for today's ${topic} case yet.`
+            : "Today is a wellness day — there's no condition to manage. Come back on a weekday case."}
+        </p>
+      </Shell>
+    );
+  }
+
+  return (
+    <Shell>
+      <p className={`text-lg font-light leading-relaxed mb-6 ${t.text}`}>{card.livingWith}</p>
+
+      <div className={`rounded-2xl p-6 mb-4 ${t.boxDark}`}>
+        <div className={`text-xs font-bold uppercase tracking-widest mb-3 ${t.boxDarkAccent}`}>What people find helps</div>
+        <ul className="space-y-2.5">
+          {card.tips.map((tip) => (
+            <li key={tip} className={`flex items-start gap-3 text-sm ${t.boxDarkText}`}>
+              <span style={{ color: GOLD }} className="font-black mt-0.5">·</span>
+              <span>{tip}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {card.caregiverNote && (
+        <div className={`rounded-2xl p-6 mb-4 ${t.boxDark}`}>
+          <div className={`text-xs font-bold uppercase tracking-widest mb-2 ${t.boxDarkAccent}`}>💚 If you're the one caring</div>
+          <p className={`text-sm ${t.boxDarkText}`}>{card.caregiverNote}</p>
+        </div>
+      )}
+
+      {/* Red flags — the mandatory, deliberately prominent block */}
+      <div className="rounded-2xl p-6 mb-4 border-2" style={{ borderColor: '#DC2626', backgroundColor: '#DC262610' }}>
+        <div className="text-xs font-black uppercase tracking-widest mb-3" style={{ color: '#DC2626' }}>⚠️ When to seek help</div>
+        <ul className="space-y-2.5">
+          {card.whenToCall.map((flag) => (
+            <li key={flag} className={`flex items-start gap-3 text-sm font-medium ${t.text}`}>
+              <span style={{ color: '#DC2626' }} className="font-black mt-0.5">→</span>
+              <span>{flag}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {card.askYourClinician && card.askYourClinician.length > 0 && (
+        <div>
+          <div className={`text-xs font-bold uppercase tracking-widest mb-2 ${t.headline}`}>Questions worth asking your clinician</div>
+          <ul className="space-y-1.5">
+            {card.askYourClinician.map((q) => (
+              <li key={q} className={`text-sm italic ${t.text} opacity-80`}>“{q}”</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <p className={`mt-5 text-xs ${t.text} opacity-50`}>
+        General guidance for living with a condition — not a diagnosis or a substitute for seeing a clinician.
+      </p>
+    </Shell>
+  );
 }
 
 // ── Culture & Society: The Media Lens + Famous Faces (loaded per month) ────
