@@ -463,7 +463,7 @@ function EthicsPoll({ t, month }: { t: Theme; month: number }) {
         <p className={`mt-4 text-xs ${t.text} opacity-70`}>
           {live
             ? `Thanks for voting — ${total.toLocaleString()} ${total === 1 ? 'response' : 'responses'} so far.`
-            : 'Thanks for voting — tallies are illustrative until the poll backend is live.'}
+            : 'Thanks for voting — community tallies coming soon.'}
         </p>
       )}
     </div>
