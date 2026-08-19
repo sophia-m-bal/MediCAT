@@ -8,6 +8,7 @@ import { loadManagement } from '../data/management';
 import type { ManagementCard } from '../data/management';
 import TreatmentLab from './TreatmentLab';
 import PathologySorter from './PathologySorter';
+import CaseMatch from './CaseMatch';
 
 interface Theme {
   bg: string; boxDark: string; boxDarkText: string; boxDarkAccent: string;
@@ -226,6 +227,8 @@ export default function Hub({ t, displayName, month, dateKey, mode, topic, categ
             <TreatmentLab t={t} dateKey={dateKey} onExit={() => setActiveSim(null)} />
           ) : activeSim === 'pathology' ? (
             <PathologySorter t={t} dateKey={dateKey} onExit={() => setActiveSim(null)} />
+          ) : activeSim === 'match' ? (
+            <CaseMatch t={t} dateKey={dateKey} onExit={() => setActiveSim(null)} />
           ) : (
           <div className="space-y-8">
             <h1 className={`text-4xl font-black tracking-tighter ${t.title}`}>🎮 Clinical Simulations</h1>
@@ -238,7 +241,9 @@ export default function Hub({ t, displayName, month, dateKey, mode, topic, categ
                   <Door t={t} icon="↔️" title="Pathology Sorter" ready onClick={() => setActiveSim('pathology')}
                     desc="Swipe findings in or out: which did today's patient actually present with?" />
                 )}
-                {miniGames.filter((g) => g.title !== 'Pathology Sorter').map((g) => <Door key={g.title} t={t} icon={g.icon} title={g.title} desc={g.description} />)}
+                <Door t={t} icon="🔗" title="Case Match" ready onClick={() => setActiveSim('match')}
+                  desc="Pair each of this month's conditions with its tell-tale clue." />
+                {miniGames.map((g) => <Door key={g.title} t={t} icon={g.icon} title={g.title} desc={g.description} />)}
               </div>
             </div>
 

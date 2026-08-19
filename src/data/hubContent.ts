@@ -53,11 +53,12 @@ export function getHumanCompass(_month: number): HumanCompass {
 // -- Mini Games catalog -------------------------------------------------------
 export interface MiniGameEntry { icon: string; title: string; description: string; status: 'ready' | 'soon'; }
 
+// Games that are still placeholders. The playable ones (Pathology Sorter,
+// Case Match, Treatment Lab) are rendered as explicit "ready" doors in the Hub,
+// so they are NOT listed here — this array is only the coming-soon shelf.
 export const miniGames: MiniGameEntry[] = [
   { icon: '🫀', title: 'Anatomy Labeling', description: 'Drag-and-drop identification of affected organ parts.', status: 'soon' },
-  { icon: '💊', title: 'Treatment Lab', description: 'Choose a safe first-line drug, route, and dose; vitals react in real time.', status: 'soon' },
   { icon: '📜', title: 'Medical History', description: 'Sort historical milestones into the correct timeline.', status: 'soon' },
   { icon: '🔬', title: 'Histology Hero', description: 'Identify tissue types from a microscope view.', status: 'soon' },
-  { icon: '↔️', title: 'Pathology Sorter', description: 'Fast-paced swipe to identify correct vs. incorrect symptoms.', status: 'soon' },
   { icon: '🧭', title: 'Transmission Trace', description: 'Maze tracing how viruses travel or neurotransmitters hit receptors.', status: 'soon' },
 ];
