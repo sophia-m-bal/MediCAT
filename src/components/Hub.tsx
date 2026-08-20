@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { miniGames } from '../data/hubContent';
 import { ethicsForMonth } from '../data/ethics';
 import { supabase } from '../lib/supabase';
+import { loadMonth } from '../data/months';
+import { monthIdForDate, categoryForDate, datesInMonth, formatDateLong } from '../data/schedule';
 import { loadCulture } from '../data/culture';
 import type { CultureData } from '../data/culture';
 import { loadManagement } from '../data/management';
@@ -135,7 +137,7 @@ export default function Hub({ t, displayName, month, dateKey, mode, topic, categ
                 {[
                   { icon: '🗺️', title: 'Epidemiology Map', teaser: 'See how today\'s condition spreads worldwide.', to: 'pulse' as View },
                   { icon: '⚖️', title: 'This Week\'s Dilemma', teaser: 'Weigh in on today\'s moral dilemma poll.', to: 'culture' as View },
-                  { icon: '💊', title: 'Treatment Lab', teaser: 'Choose the drug, route, and dose. Watch vitals react.', to: 'sims' as View },
+                  { icon: '💊', title: 'Treatment Lab', teaser: 'Choose the intervention, route, and timing. Watch vitals react.', to: 'sims' as View },
                 ].map((w) => (
                   <button key={w.title} onClick={() => setView(w.to)}
                     className={`text-left p-6 rounded-[2rem] shadow-xl transition-all hover:-translate-y-1 ${t.boxDark}`}>
@@ -171,7 +173,7 @@ export default function Hub({ t, displayName, month, dateKey, mode, topic, categ
             <Card>
               <SectionTitle>The Archive</SectionTitle>
               <p className={`text-sm mb-5 ${t.text} opacity-70`}>Scroll back through this month's earlier rotations.</p>
-              <Archive t={t} />
+              <Archive t={t} dateKey={dateKey} />
             </Card>
           </div>
         )}
@@ -190,7 +192,7 @@ export default function Hub({ t, displayName, month, dateKey, mode, topic, categ
 
             <Card>
               <SectionTitle>The Archive</SectionTitle>
-              <Archive t={t} />
+              <Archive t={t} dateKey={dateKey} />
             </Card>
           </div>
         )}
@@ -470,22 +472,69 @@ function CultureSection({ t, dateKey, topic }: { t: Theme; dateKey: string; topi
   );
 }
 
-// ── The scrollable archive of previous rotations (placeholder rows) ────────
-function Archive({ t }: { t: Theme }) {
-  const [open, setOpen] = useState<number | null>(null);
-  const rows = ['Yesterday', '2 days ago', '3 days ago', 'Earlier this month'];
+// ── The archive of this month's earlier days (real authored content) ───────
+interface ArchiveRow { iso: string; title: string; category: string; mode: string; symptoms: string[] }
+
+function Archive({ t, dateKey }: { t: Theme; dateKey: string }) {
+  const [rows, setRows] = useState<ArchiveRow[] | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const month = await loadMonth(monthIdForDate(dateKey));
+      if (cancelled) return;
+      if (!month) { setRows([]); return; }
+      // Authored days that have already passed this month, newest first.
+      const list = datesInMonth(monthIdForDate(dateKey))
+        .filter((iso) => iso < dateKey && month.days[iso])
+        .map((iso) => {
+          const d = month.days[iso];
+          return { iso, title: d.title, category: categoryForDate(iso), mode: d.mode, symptoms: d.symptoms };
+        })
+        .reverse();
+      setRows(list);
+    })();
+    return () => { cancelled = true; };
+  }, [dateKey]);
+
+  const revisit = (iso: string) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('date', iso);
+    window.location.href = url.toString();
+  };
+
+  if (rows === null) return <p className={`text-sm ${t.text} opacity-60`}>Opening the archive…</p>;
+  if (rows.length === 0) {
+    return <p className={`text-sm ${t.text} opacity-70`}>Nothing archived yet — today is the first authored day of the month.</p>;
+  }
+
   return (
     <div className="space-y-3">
-      {rows.map((label, i) => (
-        <div key={i} className={`rounded-2xl overflow-hidden ${t.boxDark}`}>
-          <button onClick={() => setOpen(open === i ? null : i)}
-            className="w-full flex items-center justify-between px-5 py-4 text-left">
-            <span className="font-bold text-white/80">{label}</span>
-            <span className="text-white/40">{open === i ? '−' : '+'}</span>
+      {rows.map((r) => (
+        <div key={r.iso} className={`rounded-2xl overflow-hidden ${t.boxDark}`}>
+          <button onClick={() => setOpen(open === r.iso ? null : r.iso)}
+            className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left">
+            <span className="min-w-0">
+              <span className="block font-bold text-white truncate">{r.title}</span>
+              <span className="block text-xs text-white/50">{formatDateLong(r.iso)} · {r.category}</span>
+            </span>
+            <span className="text-white/40 shrink-0">{open === r.iso ? '−' : '+'}</span>
           </button>
-          {open === i && (
-            <div className={`px-5 pb-5 text-sm ${t.boxDarkText}`}>
-              That day's map, research feed, and profiles will appear here once the month's content is authored.
+          {open === r.iso && (
+            <div className="px-5 pb-5 space-y-3">
+              <ul className="space-y-1.5">
+                {r.symptoms.map((s, i) => (
+                  <li key={i} className={`flex items-start gap-2 text-sm ${t.boxDarkText}`}>
+                    <span style={{ color: GOLD }} className="font-black">·</span><span>{s}</span>
+                  </li>
+                ))}
+              </ul>
+              <button onClick={() => revisit(r.iso)}
+                className="text-xs font-black uppercase tracking-widest px-4 py-2 rounded-full"
+                style={{ backgroundColor: GOLD, color: '#20302A' }}>
+                {r.mode === 'diagnose' ? 'Revisit this case →' : 'Revisit this day →'}
+              </button>
             </div>
           )}
         </div>
