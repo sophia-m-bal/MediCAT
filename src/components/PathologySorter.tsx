@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useStatsContext } from '../context/StatsContext';
 import { monthIdForDate } from '../data/schedule';
 import { loadMonth } from '../data/months';
+import { loadSorter } from '../data/pathologySorter';
 
 interface Theme {
   boxDark: string; boxDarkText: string; boxDarkAccent: string;
@@ -19,7 +20,8 @@ const GOLD = '#D4AF37';
 interface Card {
   text: string;
   fits: boolean;   // was this one of TODAY's patient's findings?
-  from: string;    // which diagnosis it actually belongs to
+  why?: string;    // authored teaching note for a false finding (nearest neighbour)
+  from?: string;   // fallback deck: which diagnosis the distractor belongs to
 }
 
 function shuffle<T>(arr: T[]): T[] {
@@ -44,15 +46,24 @@ export default function PathologySorter({ t, dateKey, onExit }: Props) {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const month = await loadMonth(monthIdForDate(dateKey));
+      const monthId = monthIdForDate(dateKey);
+      const [month, sorter] = await Promise.all([loadMonth(monthId), loadSorter(monthId)]);
       if (cancelled) return;
       const today = month?.days[dateKey];
       if (!month || !today || today.mode !== 'diagnose') { setDeck([]); return; }
-
       setDiagnosis(today.title);
-      // "Fits" cards = today's five findings.
+
+      // Preferred: an authored finding set — 5 present / 3 nearest-neighbour
+      // false, each false one carrying its own teaching `why`.
+      const authored = sorter?.[dateKey];
+      if (authored && authored.length) {
+        setDeck(shuffle(authored.map((f) => ({ text: f.text, fits: f.present, why: f.why }))));
+        return;
+      }
+
+      // Fallback for months without an authored set: build a deck from the
+      // month's own clues — today's five (present) plus five from other days.
       const fits: Card[] = today.symptoms.map((s) => ({ text: s, fits: true, from: today.title }));
-      // "Doesn't fit" cards = findings from OTHER diagnose days this month.
       const others: Card[] = Object.values(month.days)
         .filter((d) => d.mode === 'diagnose' && d.title !== today.title)
         .flatMap((d) => d.symptoms.map((s) => ({ text: s, fits: false, from: d.title })));
@@ -68,12 +79,20 @@ export default function PathologySorter({ t, dateKey, onExit }: Props) {
     const correct = saysFits === card.fits;
     if (correct) setScore((s) => s + 1);
     setSlide(saysFits ? 'right' : 'left');
-    setFeedback({
-      ok: correct,
-      text: card.fits
-        ? (correct ? "Yes — that was one of this patient's findings." : `Actually yes — that was one of this patient's findings.`)
-        : (correct ? `Right — that's a finding of ${card.from}, not this patient.` : `Not quite — that belongs to ${card.from}.`),
-    });
+
+    let text: string;
+    if (card.from !== undefined) {
+      // Fallback deck (no authored teaching note).
+      text = card.fits
+        ? (correct ? "Yes — that was one of this patient's findings." : "Actually yes — that was one of this patient's findings.")
+        : (correct ? `Right — that's a finding of ${card.from}, not this patient.` : `Not quite — that belongs to ${card.from}.`);
+    } else if (card.fits) {
+      text = correct ? "Yes — this patient presented with that." : "It does fit — this patient had that.";
+    } else {
+      // False finding: the authored `why` is the teaching moment, shown either way.
+      text = correct ? `Right — ${card.why}` : (card.why ?? "That belongs to a condition this is easily confused with.");
+    }
+    setFeedback({ ok: correct, text });
   };
 
   const next = () => {
@@ -178,7 +197,7 @@ export default function PathologySorter({ t, dateKey, onExit }: Props) {
       )}
 
       <p className={`text-xs ${t.text} opacity-60`}>
-        "Fits" = a finding this patient actually reported. The others belong to different conditions this month.
+        "Fits" = a finding this patient actually reported. The rest belong to conditions it's easily confused with.
       </p>
     </Frame>
   );
