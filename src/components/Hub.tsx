@@ -9,6 +9,7 @@ import type { ManagementCard } from '../data/management';
 import TreatmentLab from './TreatmentLab';
 import PathologySorter from './PathologySorter';
 import CaseMatch from './CaseMatch';
+import AnatomyLabeling from './AnatomyLabeling';
 
 interface Theme {
   bg: string; boxDark: string; boxDarkText: string; boxDarkAccent: string;
@@ -229,6 +230,8 @@ export default function Hub({ t, displayName, month, dateKey, mode, topic, categ
             <PathologySorter t={t} dateKey={dateKey} onExit={() => setActiveSim(null)} />
           ) : activeSim === 'match' ? (
             <CaseMatch t={t} dateKey={dateKey} onExit={() => setActiveSim(null)} />
+          ) : activeSim === 'anatomy' ? (
+            <AnatomyLabeling t={t} dateKey={dateKey} onExit={() => setActiveSim(null)} />
           ) : (
           <div className="space-y-8">
             <h1 className={`text-4xl font-black tracking-tighter ${t.title}`}>🎮 Clinical Simulations</h1>
@@ -243,6 +246,8 @@ export default function Hub({ t, displayName, month, dateKey, mode, topic, categ
                 )}
                 <Door t={t} icon="🔗" title="Case Match" ready onClick={() => setActiveSim('match')}
                   desc="Pair each of this month's conditions with its tell-tale clue." />
+                <Door t={t} icon="🫀" title="Anatomy Labeling" ready onClick={() => setActiveSim('anatomy')}
+                  desc="Tap each labelled structure on this month's diagram." />
                 {miniGames.map((g) => <Door key={g.title} t={t} icon={g.icon} title={g.title} desc={g.description} />)}
               </div>
             </div>
