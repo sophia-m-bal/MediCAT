@@ -3,6 +3,7 @@ import { useStatsContext } from '../context/StatsContext';
 import { monthIdForDate } from '../data/schedule';
 import { loadAnatomy } from '../data/anatomyLabeling';
 import type { AnatomyDiagram } from '../data/anatomyLabeling';
+import { attributionById, creditLine } from '../data/attributions';
 
 interface Theme {
   boxDark: string; boxDarkText: string; boxDarkAccent: string;
@@ -200,6 +201,18 @@ export default function AnatomyLabeling({ t, dateKey, onExit }: Props) {
           );
         })}
       </div>
+
+      {/* Attribution — required by CC BY wherever the image is shown */}
+      {(() => {
+        const a = diagram.attributionId ? attributionById(diagram.attributionId) : undefined;
+        if (!a || typeof svg !== 'string') return null;
+        return (
+          <p className={`text-[11px] ${t.text} opacity-55`}>
+            {creditLine(a)}. <a href={a.url} target="_blank" rel="noreferrer" className="underline">{a.author}</a>
+            {a.modified ? ` · ${a.modified}.` : '.'}
+          </p>
+        );
+      })()}
 
       {/* Feedback / teaching note */}
       {note && (

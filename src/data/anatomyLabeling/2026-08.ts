@@ -22,10 +22,14 @@
 //     --anat-accent ossicles, macula       (default #34D399)
 //     --anat-nerve  nerves                 (default #FBBF24)
 //
-// ⚠️ THE ARTWORK HAS NOT BEEN VISUALLY CHECKED. It was generated from computed
-// geometry in an environment with no SVG renderer, so the coordinates are
-// internally consistent and the file is well-formed, but nobody has looked at
-// it. Open both files before wiring them up and expect to nudge things.
+// ⚠️ ARTWORK: the original computed-geometry SVGs were discarded (confirmed
+// poor). Real artwork comes from OpenStax Anatomy & Physiology 1e (CC BY) —
+// eye = fig. 14.15, ear = fig. 14.5 — recoloured and relabelled per
+// ANATOMY-SOURCES.md. When you drop the restyled SVGs into public/anatomy/,
+// update each diagram's `svg` path + `viewBox` and REMAP the x/y coordinates
+// below to the new art (the labels, hints and confusedWith pairings all stay).
+// Attribution is mandatory (CC BY): each diagram's `attributionId` points at an
+// entry in src/data/attributions.ts, which the game renders under the image.
 // ───────────────────────────────────────────────────────────────────────────
 
 export type Hotspot = {
@@ -42,12 +46,14 @@ export type AnatomyDiagram = {
   svg: string;
   viewBox: [number, number, number, number];
   hotspots: Hotspot[];
+  attributionId?: string; // -> src/data/attributions.ts (CC BY credit)
 };
 
 export const eyeDiagram: AnatomyDiagram = {
   title: "The Eye — horizontal section",
   svg: "/anatomy/eye-cross-section.svg",
   viewBox: [0, 0, 820, 600],
+  attributionId: "eye-structure",
   hotspots: [
     { id: "cornea", label: "Cornea", x: 206, y: 300,
       hint: "The clear dome at the very front. No blood supply — it takes oxygen from the air.",
@@ -80,6 +86,7 @@ export const earDiagram: AnatomyDiagram = {
   title: "The Ear — coronal section",
   svg: "/anatomy/ear-cross-section.svg",
   viewBox: [0, 0, 820, 600],
+  attributionId: "ear-structure",
   hotspots: [
     { id: "pinna", label: "Pinna (auricle)", x: 116, y: 200,
       hint: "The visible part. Its folds help you tell whether a sound came from above or below." },
