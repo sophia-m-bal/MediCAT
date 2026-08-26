@@ -289,11 +289,17 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Account strip */}
-          <div className="flex items-center justify-end gap-3 -mt-8 mb-8 px-2">
+          {/* Account strip — makes sync status explicit */}
+          <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 -mt-8 mb-8 px-2">
             {isAccount ? (
               <>
-                <span className={`text-sm font-semibold ${t.text} opacity-80`}>Signed in as {email ?? (displayName || 'Doctor')}</span>
+                <span className={`inline-flex items-center gap-2 text-sm font-semibold ${t.text} opacity-90`}>
+                  {email ? <>Signed in as <strong className={t.title}>{email}</strong></> : 'Signed in on this device'}
+                  <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full"
+                    style={email ? { backgroundColor: '#10B9811f', color: '#059669' } : { backgroundColor: '#D4AF371f', color: '#B8942A' }}>
+                    {email ? '☁ Synced' : 'This device only'}
+                  </span>
+                </span>
                 <button onClick={() => setScreen('account')}
                   className={`text-sm font-bold underline underline-offset-4 ${t.accentText} hover:opacity-80`}>
                   My Account
@@ -310,10 +316,17 @@ export default function Home() {
                 </button>
               </>
             ) : (
-              <button onClick={() => { setAuthMode('signup'); setAuthError(null); setScreen('signup'); }}
-                className={`text-sm font-bold underline underline-offset-4 ${t.accentText} hover:opacity-80`}>
-                Playing as guest — create a pager to save your progress
-              </button>
+              <>
+                <span className={`inline-flex items-center gap-2 text-sm ${t.text} opacity-80`}>
+                  Playing as guest
+                  <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full"
+                    style={{ backgroundColor: '#D4AF371f', color: '#B8942A' }}>This device only</span>
+                </span>
+                <button onClick={() => { setAuthMode('signup'); setAuthError(null); setScreen('signup'); }}
+                  className={`text-sm font-bold underline underline-offset-4 ${t.accentText} hover:opacity-80`}>
+                  Sign in to save & sync →
+                </button>
+              </>
             )}
           </div>
 
