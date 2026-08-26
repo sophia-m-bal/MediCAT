@@ -12,6 +12,7 @@ import TreatmentLab from './TreatmentLab';
 import PathologySorter from './PathologySorter';
 import CaseMatch from './CaseMatch';
 import AnatomyLabeling from './AnatomyLabeling';
+import ErrorBoundary from './ErrorBoundary';
 
 interface Theme {
   bg: string; boxDark: string; boxDarkText: string; boxDarkAccent: string;
@@ -228,7 +229,8 @@ export default function Hub({ t, displayName, month, dateKey, mode, topic, categ
 
         {/* ── CLINICAL SIMULATIONS (the arcade) ────────────────────────────── */}
         {view === 'sims' && (
-          activeSim === 'treatment' ? (
+          <ErrorBoundary inline label="this game" key={activeSim ?? 'arcade'}>
+          {activeSim === 'treatment' ? (
             <TreatmentLab t={t} dateKey={dateKey} onExit={() => setActiveSim(null)} />
           ) : activeSim === 'pathology' ? (
             <PathologySorter t={t} dateKey={dateKey} onExit={() => setActiveSim(null)} />
@@ -272,7 +274,8 @@ export default function Hub({ t, displayName, month, dateKey, mode, topic, categ
             </div>
             )}
           </div>
-          )
+          )}
+          </ErrorBoundary>
         )}
 
       </main>

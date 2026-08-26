@@ -464,13 +464,22 @@ export default function Home() {
                 </div>
               )}
 
-              {phase === 'guessing' && (
+              {phase === 'guessing' && daily?.name && !notAuthored && (
                 <p className={`mb-3 text-sm font-semibold ${t.boxDarkText}`}>
                   {(daily?.hintCount ?? 5) - guessResults.length} attempt{(daily?.hintCount ?? 5) - guessResults.length === 1 ? '' : 's'} left — start typing to search the database.
                 </p>
               )}
 
               {phase === 'guessing' ? (
+                (notAuthored || !daily?.name) ? (
+                <div className={`rounded-2xl p-6 text-center ${t.boxDark}`}>
+                  <p className="font-bold text-white">No case is scheduled for today yet.</p>
+                  <p className={`text-sm mt-1 ${t.boxDarkText}`}>Check back soon — or explore the rest of the clinic.</p>
+                  <button onClick={() => setScreen('hub')} className="mt-4 rounded-full px-6 py-2.5 font-bold text-[#20302A]" style={{ backgroundColor: '#D4AF37' }}>
+                    Go to the Waiting Room →
+                  </button>
+                </div>
+                ) : (
                 <div className="relative">
                   <input
                     type="text"
@@ -495,8 +504,9 @@ export default function Home() {
                     </div>
                   )}
                 </div>
+                )
               ) : (
-                
+
                 <div className="text-center p-8 bg-black/20 rounded-2xl border border-black/10 shadow-inner" role="status" aria-live="polite">
                   <h3 className="text-2xl font-black text-white mb-3">
                     {solved ? (isWellness ? 'Got it.' : 'Diagnosis Confirmed.') : isWellness ? 'Concept Revealed.' : 'Patient File Closed.'}

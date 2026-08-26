@@ -1,11 +1,14 @@
 import Home from './pages/Home';
 import { StatsProvider } from './context/StatsContext';
+import ErrorBoundary from './components/ErrorBoundary';
 import './index.css';
 
 export default function App() {
   return (
-    <StatsProvider>
-      <Home />
-    </StatsProvider>
+    <ErrorBoundary>
+      <StatsProvider>
+        <Home />
+      </StatsProvider>
+    </ErrorBoundary>
   );
 }
