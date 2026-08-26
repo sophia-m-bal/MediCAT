@@ -101,3 +101,25 @@ as $$
 $$;
 
 grant execute on function public.ethics_tally(int) to anon, authenticated;
+
+-- ── Per-day game progress (cross-device resume) ──────────────────────────────
+-- One row per account per calendar day. Lets a solved case follow the account
+-- to any device, and stops a second device from replaying it for points. RLS:
+-- a player only ever sees or writes their own rows.
+create table if not exists public.daily_progress (
+  user_id        uuid not null references auth.users(id) on delete cascade,
+  play_date      date not null,
+  solved         boolean not null default false,
+  attempts       int not null default 0,
+  points         int not null default 0,
+  word_bank_done boolean not null default false,
+  state          jsonb,          -- full client SavedGame, for an exact resume
+  updated_at     timestamptz not null default now(),
+  primary key (user_id, play_date)
+);
+
+alter table public.daily_progress enable row level security;
+
+drop policy if exists "own daily progress" on public.daily_progress;
+create policy "own daily progress" on public.daily_progress
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);

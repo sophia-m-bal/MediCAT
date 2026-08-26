@@ -31,6 +31,8 @@ interface StatsContextValue {
   stats: Stats;
   isAccount: boolean;
   isAdmin: boolean;
+  /** Supabase user id when signed in, else null (used for per-day cloud sync). */
+  userId: string | null;
   loading: boolean;
   addDiagnosticPoints: (points: number) => void;
   addResearchCredits: (credits: number) => void;
@@ -212,6 +214,7 @@ export function StatsProvider({ children }: { children: ReactNode }) {
         stats,
         isAccount,
         isAdmin,
+        userId: user?.id ?? null,
         loading,
         addDiagnosticPoints,
         addResearchCredits,
