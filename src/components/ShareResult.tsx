@@ -76,7 +76,7 @@ export default function ShareResult({ t, attempts, max, grade, themeEmoji, theme
       </div>
       <button onClick={share}
         className={`mt-3 w-full md:w-auto px-6 py-3 font-bold rounded-full transition-all shadow-lg ${t.accentBg}`}>
-        {copied ? '✓ Copied to clipboard' : '📤 Share your result'}
+        {copied ? '✓ Copied — go page them' : '📟 Page a colleague'}
       </button>
       <p className={`mt-2 text-xs ${t.boxDarkAccent}`}>Shows your attempts, never the answer.</p>
     </div>

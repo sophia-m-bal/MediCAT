@@ -20,7 +20,7 @@ describe('ShareResult', () => {
     expect(screen.getByText(/The Eyes & Ears/)).toBeTruthy();
     expect(screen.getByText(/Grade B/)).toBeTruthy();
 
-    fireEvent.click(screen.getByText(/Share your result/));
+    fireEvent.click(screen.getByText(/Page a colleague/));
     await Promise.resolve();
 
     const shared = writeText.mock.calls[0][0] as string;
