@@ -16,7 +16,7 @@ export interface Stats {
   guessDistribution: number[];
 }
 
-const defaultStats: Stats = {
+export const defaultStats: Stats = {
   diagnosticPoints: 0,
   researchCredits: 0,
   gamesPlayed: 0,
@@ -100,6 +100,35 @@ function isConsecutiveDay(prev: string, current: string): boolean {
   return diff > 0 && diff <= dayMs * 1.5;
 }
 
+/** Does this snapshot hold any real progress (vs. a fresh default)? */
+export function hasProgress(s: Stats): boolean {
+  return s.gamesPlayed > 0 || s.diagnosticPoints > 0 || s.researchCredits > 0;
+}
+
+// Record a solved daily case. Idempotent per calendar day — a second call on
+// the same date is a no-op, so a re-mount or a second device can't inflate the
+// streak or game count (points for the day were already banked).
+export function applyDailyWin(prev: Stats, points: number, today: string): Stats {
+  if (prev.lastPlayedDate === today) return prev;
+  const isConsecutive = prev.lastPlayedDate ? isConsecutiveDay(prev.lastPlayedDate, today) : true;
+  const newStreak = isConsecutive ? prev.currentStreak + 1 : 1;
+  return {
+    ...prev,
+    diagnosticPoints: prev.diagnosticPoints + points,
+    gamesPlayed: prev.gamesPlayed + 1,
+    gamesWon: prev.gamesWon + 1,
+    currentStreak: newStreak,
+    maxStreak: Math.max(prev.maxStreak, newStreak),
+    lastPlayedDate: today,
+  };
+}
+
+// Record a lost daily case. Also idempotent per day.
+export function applyDailyLoss(prev: Stats, today: string): Stats {
+  if (prev.lastPlayedDate === today) return prev;
+  return { ...prev, gamesPlayed: prev.gamesPlayed + 1, currentStreak: 0, lastPlayedDate: today };
+}
+
 export function StatsProvider({ children }: { children: ReactNode }) {
   const { user, signUp, signIn, signOut, updatePassword, resetPassword } = useAuth();
   const [stats, setStats] = useState<Stats>(loadLocal);
@@ -142,10 +171,12 @@ export function StatsProvider({ children }: { children: ReactNode }) {
         } else if (data) {
           setStats(fromRow(data));
         } else {
-          // First login — seed a fresh row from defaults.
-          const fresh = { ...defaultStats };
-          setStats(fresh);
-          await supabase.from('user_stats').upsert(toRow(user.id, fresh));
+          // First login on this account: carry over any progress earned as a
+          // guest on this device instead of starting from zero.
+          const local = loadLocal();
+          const seed = hasProgress(local) ? local : { ...defaultStats };
+          setStats(seed);
+          await supabase.from('user_stats').upsert(toRow(user.id, seed));
         }
         hydratedForUser.current = user.id;
         setLoading(false);
@@ -179,20 +210,7 @@ export function StatsProvider({ children }: { children: ReactNode }) {
   }, [persist]);
 
   const addDiagnosticPoints = useCallback((points: number) => {
-    update((prev) => {
-      const today = new Date().toDateString();
-      const isConsecutive = prev.lastPlayedDate ? isConsecutiveDay(prev.lastPlayedDate, today) : true;
-      const newStreak = isConsecutive ? prev.currentStreak + 1 : 1;
-      return {
-        ...prev,
-        diagnosticPoints: prev.diagnosticPoints + points,
-        gamesPlayed: prev.gamesPlayed + 1,
-        gamesWon: prev.gamesWon + 1,
-        currentStreak: newStreak,
-        maxStreak: Math.max(prev.maxStreak, newStreak),
-        lastPlayedDate: today,
-      };
-    });
+    update((prev) => applyDailyWin(prev, points, new Date().toDateString()));
   }, [update]);
 
   const addResearchCredits = useCallback((credits: number) => {
@@ -200,12 +218,7 @@ export function StatsProvider({ children }: { children: ReactNode }) {
   }, [update]);
 
   const recordLoss = useCallback(() => {
-    update((prev) => ({
-      ...prev,
-      gamesPlayed: prev.gamesPlayed + 1,
-      currentStreak: 0,
-      lastPlayedDate: new Date().toDateString(),
-    }));
+    update((prev) => applyDailyLoss(prev, new Date().toDateString()));
   }, [update]);
 
   return (
