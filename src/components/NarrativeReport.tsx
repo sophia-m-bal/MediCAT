@@ -144,7 +144,7 @@ export default function NarrativeReport({ daily, t, onComplete }: Props) {
         <h2 className="text-2xl font-black text-white">Research Narrative</h2>
       </div>
 
-      <div className="p-8 md:p-10 space-y-8">
+      <div className="p-5 sm:p-8 md:p-10 space-y-8">
         <p className={`text-sm ${t.boxDarkText}`}>
           Drag a term from the word bank into a blank — or tap a term, then tap a blank to place it.
         </p>

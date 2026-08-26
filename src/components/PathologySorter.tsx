@@ -137,8 +137,8 @@ export default function PathologySorter({ t, dateKey, onExit }: Props) {
     const pct = Math.round((score / deck.length) * 100);
     return (
       <Frame>
-        <div className={`rounded-[2.5rem] p-10 text-center shadow-2xl border-2 ${t.boxLight}`} style={{ borderColor: `${GOLD}80` }}>
-          <div className="text-6xl font-black" style={{ color: GOLD }}>{score}/{deck.length}</div>
+        <div className={`rounded-[2.5rem] p-6 sm:p-10 text-center shadow-2xl border-2 ${t.boxLight}`} style={{ borderColor: `${GOLD}80` }}>
+          <div className="text-5xl sm:text-6xl font-black" style={{ color: GOLD }}>{score}/{deck.length}</div>
           <p className={`mt-2 text-lg font-bold ${t.title}`}>
             {pct === 100 ? 'Perfect chart.' : pct >= 70 ? 'Sharp eye.' : 'Keep at it — the reveals teach the neighbours.'}
           </p>
@@ -167,7 +167,7 @@ export default function PathologySorter({ t, dateKey, onExit }: Props) {
 
       {/* The finding card */}
       <div
-        className={`rounded-[2rem] p-10 shadow-2xl min-h-[9rem] flex items-center justify-center text-center transition-all duration-300 ${t.boxDark} ${
+        className={`rounded-[2rem] p-6 sm:p-10 shadow-2xl min-h-[9rem] flex items-center justify-center text-center transition-all duration-300 ${t.boxDark} ${
           slide === 'left' ? '-translate-x-8 opacity-0' : slide === 'right' ? 'translate-x-8 opacity-0' : ''
         }`}
       >

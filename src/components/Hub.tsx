@@ -50,7 +50,7 @@ export default function Hub({ t, displayName, month, dateKey, mode, topic, categ
   const [activeSim, setActiveSim] = useState<string | null>(null);
 
   const Card = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
-    <div className={`backdrop-blur-md p-8 rounded-[2rem] shadow-xl ${t.boxLight} ${className}`}>{children}</div>
+    <div className={`backdrop-blur-md p-6 sm:p-8 rounded-[2rem] shadow-xl ${t.boxLight} ${className}`}>{children}</div>
   );
   const SectionTitle = ({ children }: { children: React.ReactNode }) => (
     <h3 className={`text-2xl font-black mb-5 ${t.title}`}>{children}</h3>
@@ -96,19 +96,19 @@ export default function Hub({ t, displayName, month, dateKey, mode, topic, categ
             {/* Welcome banner */}
             <div>
               <p className="text-sm font-black uppercase tracking-[0.2em]" style={{ color: GOLD }}>Rotation Complete</p>
-              <h1 className={`text-5xl font-black tracking-tighter ${t.title}`}>
+              <h1 className={`text-4xl sm:text-5xl font-black tracking-tighter ${t.title}`}>
                 Welcome back, {displayName || 'Doctor'}.
               </h1>
               <p className={`mt-2 text-lg font-light ${t.text}`}>Your rounds are done — the rest of the clinic is open.</p>
             </div>
 
             {/* Today's File summary */}
-            <div className={`rounded-[2.5rem] p-8 md:p-10 shadow-2xl border-2 ${t.boxLight}`} style={{ borderColor: `${GOLD}80` }}>
+            <div className={`rounded-[2.5rem] p-6 md:p-10 shadow-2xl border-2 ${t.boxLight}`} style={{ borderColor: `${GOLD}80` }}>
               <div className="flex items-center gap-2 mb-4">
                 <span className="text-xl">📁</span>
                 <span className="text-xs font-black uppercase tracking-[0.2em]" style={{ color: '#B8942A' }}>Today's File</span>
               </div>
-              <h2 className={`text-4xl font-black mb-2 ${t.title}`}>{topic}</h2>
+              <h2 className={`text-3xl sm:text-4xl font-black mb-2 ${t.title}`}>{topic}</h2>
               <p className={`text-sm font-semibold uppercase tracking-widest mb-8 ${t.headline}`}>{themeName} · {category}</p>
 
               <div className="grid grid-cols-2 gap-4">
@@ -155,7 +155,7 @@ export default function Hub({ t, displayName, month, dateKey, mode, topic, categ
         {/* ── THE GLOBAL PULSE (timeline / newsfeed) ───────────────────────── */}
         {view === 'pulse' && (
           <div className="space-y-6">
-            <h1 className={`text-4xl font-black tracking-tighter ${t.title}`}>🌍 The Global Pulse</h1>
+            <h1 className={`text-3xl sm:text-4xl font-black tracking-tighter ${t.title}`}>🌍 The Global Pulse</h1>
 
             {/* Today's Spotlight */}
             <div className={`rounded-[2.5rem] p-8 shadow-2xl border-2 ${t.boxLight}`} style={{ borderColor: `${GOLD}80` }}>
@@ -181,7 +181,7 @@ export default function Hub({ t, displayName, month, dateKey, mode, topic, categ
         {/* ── CULTURE & SOCIETY ────────────────────────────────────────────── */}
         {view === 'culture' && (
           <div className="space-y-6">
-            <h1 className={`text-4xl font-black tracking-tighter ${t.title}`}>🎭 Culture & Society</h1>
+            <h1 className={`text-3xl sm:text-4xl font-black tracking-tighter ${t.title}`}>🎭 Culture & Society</h1>
 
             <CultureSection t={t} dateKey={dateKey} topic={topic} />
 
@@ -200,7 +200,7 @@ export default function Hub({ t, displayName, month, dateKey, mode, topic, categ
         {/* ── THE HUMAN COMPASS ────────────────────────────────────────────── */}
         {view === 'compass' && (
           <div className="space-y-6">
-            <h1 className={`text-4xl font-black tracking-tighter ${t.title}`}>🧭 The Human Compass</h1>
+            <h1 className={`text-3xl sm:text-4xl font-black tracking-tighter ${t.title}`}>🧭 The Human Compass</h1>
             <ManagementSection t={t} dateKey={dateKey} mode={mode} topic={topic} />
             <Card>
               <SectionTitle>💚 The Caregiver's Corner</SectionTitle>
@@ -236,7 +236,7 @@ export default function Hub({ t, displayName, month, dateKey, mode, topic, categ
             <AnatomyLabeling t={t} dateKey={dateKey} onExit={() => setActiveSim(null)} />
           ) : (
           <div className="space-y-8">
-            <h1 className={`text-4xl font-black tracking-tighter ${t.title}`}>🎮 Clinical Simulations</h1>
+            <h1 className={`text-3xl sm:text-4xl font-black tracking-tighter ${t.title}`}>🎮 Clinical Simulations</h1>
             <p className={`-mt-4 text-lg font-light ${t.text}`}>Step through a door to enter a clinic.</p>
 
             <div>

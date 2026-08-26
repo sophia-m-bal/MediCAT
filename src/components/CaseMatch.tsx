@@ -118,8 +118,8 @@ export default function CaseMatch({ t, dateKey, onExit }: Props) {
     const rating = mistakes === 0 ? 'Flawless recall.' : mistakes <= 2 ? 'Sharp.' : 'Matched — the misses are how it sticks.';
     return (
       <Frame>
-        <div className={`rounded-[2.5rem] p-10 text-center shadow-2xl border-2 ${t.boxLight}`} style={{ borderColor: `${GOLD}80` }}>
-          <div className="text-6xl font-black" style={{ color: GOLD }}>{pairs.length}/{pairs.length}</div>
+        <div className={`rounded-[2.5rem] p-6 sm:p-10 text-center shadow-2xl border-2 ${t.boxLight}`} style={{ borderColor: `${GOLD}80` }}>
+          <div className="text-5xl sm:text-6xl font-black" style={{ color: GOLD }}>{pairs.length}/{pairs.length}</div>
           <p className={`mt-2 text-lg font-bold ${t.title}`}>{rating}</p>
           <p className={`text-sm mt-1 ${t.text}`}>{mistakes} mismatch{mistakes === 1 ? '' : 'es'} along the way.</p>
           {awarded && <p className="text-sm font-bold mt-2" style={{ color: GOLD }}>+15 Research Credits</p>}

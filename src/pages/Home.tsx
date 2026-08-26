@@ -180,7 +180,7 @@ export default function Home() {
               <img src="/dr-lucas.png" alt="Dr. Lucas" className="h-full w-full object-cover" />
             </div>
 
-            <h1 className={`font-serif text-6xl font-bold tracking-tight md:text-7xl ${t.title}`}>
+            <h1 className={`font-serif text-5xl font-bold tracking-tight sm:text-6xl md:text-7xl ${t.title}`}>
               MediCAT.
             </h1>
 
@@ -226,7 +226,7 @@ export default function Home() {
             {/* Wooden board */}
             <div className="rounded-[2rem] bg-gradient-to-b from-amber-700 to-amber-900 p-3 shadow-2xl ring-1 ring-amber-950/40">
               {/* Paper sheet */}
-              <div className="rounded-[1.5rem] bg-[#FCFBF6] px-8 pt-14 pb-10 shadow-inner md:px-12">
+              <div className="rounded-[1.5rem] bg-[#FCFBF6] px-5 pt-10 pb-8 shadow-inner sm:px-8 sm:pt-14 sm:pb-10 md:px-12">
                 <h2 className="text-center text-4xl font-black tracking-tight text-slate-800">Orientation</h2>
                 <p className="mt-2 text-center text-lg font-light text-slate-500">Welcome to the team. Here is your syllabus.</p>
 
@@ -234,25 +234,25 @@ export default function Home() {
 
                 <h3 className={`mb-5 text-xl font-black ${t.accentText}`}>The Daily Case Loop</h3>
                 <ul className="space-y-4 text-base font-medium text-slate-700 md:text-lg">
-                  <li className="flex items-baseline gap-3 border-b border-dashed border-slate-200 pb-4">
-                    <span className="w-36 shrink-0 whitespace-nowrap font-bold text-slate-900">📋 Patient File:</span>
+                  <li className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-3 border-b border-dashed border-slate-200 pb-4">
+                    <span className="sm:w-36 sm:shrink-0 whitespace-nowrap font-bold text-slate-900">📋 Patient File:</span>
                     <span className="flex-1">You will open the app to a new patient file — five cryptic symptoms, revealed one at a time as you guess.</span>
                   </li>
-                  <li className="flex items-baseline gap-3 border-b border-dashed border-slate-200 pb-4">
-                    <span className="w-36 shrink-0 whitespace-nowrap font-bold text-slate-900">🗓️ Context:</span>
+                  <li className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-3 border-b border-dashed border-slate-200 pb-4">
+                    <span className="sm:w-36 sm:shrink-0 whitespace-nowrap font-bold text-slate-900">🗓️ Context:</span>
                     <span className="flex-1">You will know the disease category based on the current month and day of the week.</span>
                   </li>
-                  <li className="flex items-baseline gap-3 border-b border-dashed border-slate-200 pb-4">
-                    <span className="w-36 shrink-0 whitespace-nowrap font-bold text-slate-900">🎯 Goal:</span>
+                  <li className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-3 border-b border-dashed border-slate-200 pb-4">
+                    <span className="sm:w-36 sm:shrink-0 whitespace-nowrap font-bold text-slate-900">🎯 Goal:</span>
                     <span className="flex-1">Guess the "Ailment of the Day" within 5 attempts.</span>
                   </li>
-                  <li className="flex items-baseline gap-3 pb-2">
-                    <span className="w-36 shrink-0 whitespace-nowrap font-bold text-slate-900">🏆 Reward:</span>
+                  <li className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-3 pb-2">
+                    <span className="sm:w-36 sm:shrink-0 whitespace-nowrap font-bold text-slate-900">🏆 Reward:</span>
                     <span className="flex-1">Earn "Diagnostic Points" and unlock your post-diagnosis narrative report.</span>
                   </li>
                 </ul>
 
-                <button onClick={() => setScreen('dashboard')} className={`mt-10 w-full rounded-full px-10 py-5 font-bold shadow-lg transition-all duration-300 hover:-translate-y-0.5 ${t.accentBg}`}>
+                <button onClick={() => setScreen('dashboard')} className={`mt-8 w-full rounded-full px-6 py-4 font-bold shadow-lg transition-all duration-300 hover:-translate-y-0.5 sm:mt-10 sm:px-10 sm:py-5 ${t.accentBg}`}>
                   Acknowledge & Begin Rotation →
                 </button>
               </div>
@@ -270,7 +270,7 @@ export default function Home() {
                   {greeting()}, {doctorName}
                 </p>
               )}
-              <h1 className={`text-5xl font-black tracking-tighter ${t.title}`}>Today's Briefing</h1>
+              <h1 className={`text-4xl sm:text-5xl font-black tracking-tighter ${t.title}`}>Today's Briefing</h1>
               <p className={`font-semibold mt-3 text-lg ${t.headline}`}>{daily ? formatDateLong(daily.dateKey) : formatDate(today)}</p>
             </div>
             <div className="mt-4 md:mt-0 flex items-center gap-3">
@@ -359,7 +359,7 @@ export default function Home() {
                 </p>
               </div>
 
-              <div className={`flex-1 p-10 rounded-[2.5rem] shadow-2xl relative overflow-hidden flex flex-col justify-center ${t.boxDark}`}>
+              <div className={`flex-1 p-6 sm:p-10 rounded-[2.5rem] shadow-2xl relative overflow-hidden flex flex-col justify-center ${t.boxDark}`}>
                 <div className="relative z-10">
                   <div className={`w-16 h-16 rounded-3xl flex items-center justify-center mb-8 ${t.accentBadge}`}>
                     <span className="text-3xl">⚕️</span>
@@ -403,7 +403,7 @@ export default function Home() {
         <div className="max-w-2xl mx-auto p-4 py-12 animate-[fadeIn_0.5s_ease-out]">
           <div className={`rounded-[2.5rem] shadow-2xl overflow-hidden relative ${t.boxDark}`}>
             
-            <div className="bg-black/20 px-8 py-6 border-b border-black/20 flex justify-between items-center">
+            <div className="bg-black/20 px-5 py-5 sm:px-8 sm:py-6 border-b border-black/20 flex justify-between items-center gap-3">
               <div>
                 <div className={`font-bold tracking-widest text-xs uppercase mb-1 ${t.boxDarkAccent}`}>Active Case File</div>
                 <h2 className="text-2xl font-black text-white">Patient Presentation</h2>
@@ -413,7 +413,7 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="p-8 md:p-10">
+            <div className="p-5 sm:p-8 md:p-10">
               
               <div className="space-y-4 mb-10">
                 <h3 className={`text-sm font-bold uppercase tracking-widest ${t.boxDarkAccent}`}>Chart Notes:</h3>
@@ -549,12 +549,12 @@ export default function Home() {
         return (
           <div className="max-w-xl mx-auto p-4 py-14 animate-[fadeIn_0.5s_ease-out]">
             <div className={`rounded-[2.5rem] shadow-2xl overflow-hidden ${t.boxDark}`}>
-              <div className="bg-black/20 px-8 py-6 border-b border-black/20 text-center">
+              <div className="bg-black/20 px-5 py-5 sm:px-8 sm:py-6 border-b border-black/20 text-center">
                 <div className={`text-xs font-bold tracking-widest uppercase ${t.boxDarkAccent}`}>{isWellness ? 'Wellness Complete' : "Today's Report Card"}</div>
                 <h2 className="text-2xl font-black text-white mt-1">{daily?.name}</h2>
               </div>
 
-              <div className="p-10 text-center">
+              <div className="p-6 sm:p-10 text-center">
                 <div className={`mx-auto mb-4 flex h-32 w-32 items-center justify-center rounded-full border-4 ${
                   letter === 'F' ? 'border-red-400 text-red-300' : 'border-emerald-400 text-emerald-300'
                 }`}>
