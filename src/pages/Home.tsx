@@ -82,7 +82,7 @@ function gradeInfo(points: number, max: number, narrativeDone: boolean) {
 }
 
 export default function Home() {
-  const [screen, setScreen] = useState<'landing' | 'signup' | 'guest' | 'onboarding' | 'dashboard' | 'diagnosle' | 'wellness' | 'narrative' | 'grade' | 'hub' | 'admin' | 'account'>('landing');
+  const [screen, setScreen] = useState<'landing' | 'signup' | 'guest' | 'onboarding' | 'dashboard' | 'diagnosle' | 'narrative' | 'grade' | 'hub' | 'admin' | 'account'>('landing');
   const { stats, isAccount, isAdmin, email, signUp, signIn, signOut, setAccountMode, setAdminMode, resetPassword } = useStatsContext();
   const { daily, loading: dailyLoading, notAuthored } = useDaily();
   const today = new Date();

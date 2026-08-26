@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useStatsContext } from '../context/StatsContext';
 import { monthIdForDate } from '../data/schedule';
 import { loadAnatomy } from '../data/anatomyLabeling';
@@ -32,6 +32,19 @@ function shuffle<T>(arr: T[]): T[] {
 const GAME_CSS = `.anatomy-game svg { width:100%; height:100%; display:block; }
 .anatomy-game svg .lbl, .anatomy-game svg .lead { display:none; }`;
 
+// Module-scoped so the game subtree isn't remounted on every render.
+function Frame({ t, title, onExit, children }: { t: Theme; title: string; onExit: () => void; children: React.ReactNode }) {
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className={`text-3xl md:text-4xl font-black tracking-tighter ${t.title}`}>{title}</h1>
+        <button onClick={onExit} className={`text-sm font-bold underline underline-offset-4 ${t.accentText} hover:opacity-80`}>← Exit</button>
+      </div>
+      {children}
+    </div>
+  );
+}
+
 export default function AnatomyLabeling({ t, dateKey, onExit }: Props) {
   const { addResearchCredits } = useStatsContext();
   const [diagrams, setDiagrams] = useState<AnatomyDiagram[] | null | undefined>(undefined);
@@ -41,7 +54,7 @@ export default function AnatomyLabeling({ t, dateKey, onExit }: Props) {
   const [placed, setPlaced] = useState<Record<number, Set<string>>>({});
   const [order, setOrder] = useState<Record<number, string[]>>({});
   const [mistakes, setMistakes] = useState<Record<number, number>>({});
-  const awarded = useRef<Set<number>>(new Set());
+  const [awarded, setAwarded] = useState<Set<number>>(new Set());
 
   const [selected, setSelected] = useState<string | null>(null);
   const [wrong, setWrong] = useState<string | null>(null);
@@ -79,20 +92,11 @@ export default function AnatomyLabeling({ t, dateKey, onExit }: Props) {
 
   const svg = svgMap[active];
 
-  const Frame = ({ children }: { children: React.ReactNode }) => (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className={`text-3xl md:text-4xl font-black tracking-tighter ${t.title}`}>🫀 Anatomy Labeling</h1>
-        <button onClick={onExit} className={`text-sm font-bold underline underline-offset-4 ${t.accentText} hover:opacity-80`}>← Exit</button>
-      </div>
-      {children}
-    </div>
-  );
 
-  if (diagrams === undefined) return <Frame><p className={t.text}>Unrolling the diagrams…</p></Frame>;
+  if (diagrams === undefined) return <Frame t={t} title="🫀 Anatomy Labeling" onExit={onExit}><p className={t.text}>Unrolling the diagrams…</p></Frame>;
   if (!diagrams || diagrams.length === 0) {
     return (
-      <Frame>
+      <Frame t={t} title="🫀 Anatomy Labeling" onExit={onExit}>
         <div className={`rounded-[2rem] p-8 text-center ${t.boxLight}`}>
           <p className={`font-bold ${t.title}`}>No diagrams for this month yet.</p>
         </div>
@@ -115,8 +119,8 @@ export default function AnatomyLabeling({ t, dateKey, onExit }: Props) {
       setPlaced((p) => ({ ...p, [active]: next }));
       setNote({ ok: true, text: `${byId(id).label}. ${byId(id).hint}` });
       setSelected(null);
-      if (next.size === diagram.hotspots.length && !awarded.current.has(active)) {
-        awarded.current.add(active);
+      if (next.size === diagram.hotspots.length && !awarded.has(active)) {
+        setAwarded((a) => new Set(a).add(active));
         addResearchCredits(15);
       }
     } else {
@@ -136,7 +140,7 @@ export default function AnatomyLabeling({ t, dateKey, onExit }: Props) {
   const remaining = (order[active] ?? []).filter((id) => !placedSet.has(id));
 
   return (
-    <Frame>
+    <Frame t={t} title="🫀 Anatomy Labeling" onExit={onExit}>
       <style>{GAME_CSS}</style>
 
       {/* Diagram switcher */}
@@ -225,7 +229,7 @@ export default function AnatomyLabeling({ t, dateKey, onExit }: Props) {
       {done ? (
         <div className={`rounded-2xl p-6 text-center ${t.boxLight}`}>
           <p className={`font-black ${t.title}`}>{diagram.title.split('—')[0].trim()} fully labeled — {missCount} misplacement{missCount === 1 ? '' : 's'}.</p>
-          {awarded.current.has(active) && <p className="text-sm font-bold mt-1" style={{ color: GOLD }}>+15 Research Credits</p>}
+          {awarded.has(active) && <p className="text-sm font-bold mt-1" style={{ color: GOLD }}>+15 Research Credits</p>}
           {diagrams.some((d, i) => (placed[i]?.size ?? 0) !== d.hotspots.length) ? (
             <button onClick={() => switchTo((active + 1) % diagrams.length)}
               className="mt-3 rounded-full px-6 py-3 font-bold text-[#20302A]" style={{ backgroundColor: GOLD }}>Next diagram →</button>

@@ -11,7 +11,6 @@ const rawKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.t
 const keyLooksValid = !!rawKey && /^[\x21-\x7E]+$/.test(rawKey) && rawKey.split('.').length === 3;
 
 if (rawKey && !keyLooksValid) {
-  // eslint-disable-next-line no-console
   console.error(
     '[Supabase] VITE_SUPABASE_ANON_KEY looks invalid (non-ASCII or not a full JWT). ' +
     'Did an abbreviated key with "…" get pasted into the env var? Running in guest mode.',

@@ -29,6 +29,19 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
+// Module-scoped so the game subtree isn't remounted on every render.
+function Frame({ t, title, onExit, children }: { t: Theme; title: string; onExit: () => void; children: React.ReactNode }) {
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className={`text-3xl md:text-4xl font-black tracking-tighter ${t.title}`}>{title}</h1>
+        <button onClick={onExit} className={`text-sm font-bold underline underline-offset-4 ${t.accentText} hover:opacity-80`}>← Exit</button>
+      </div>
+      {children}
+    </div>
+  );
+}
+
 export default function CaseMatch({ t, dateKey, onExit }: Props) {
   const { addResearchCredits } = useStatsContext();
   const [pairs, setPairs] = useState<Pair[] | null>(null);
@@ -64,7 +77,6 @@ export default function CaseMatch({ t, dateKey, onExit }: Props) {
       if (!cancelled) build(month);
     })();
     return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dateKey]);
 
   const solved = !!pairs && pairs.length > 0 && matched.size === pairs.length;
@@ -92,20 +104,11 @@ export default function CaseMatch({ t, dateKey, onExit }: Props) {
   const isWrong = (id: string) => !!wrong && (wrong[0] === id || wrong[1] === id);
   const byId = (id: string) => pairs!.find((p) => p.id === id)!;
 
-  const Frame = ({ children }: { children: React.ReactNode }) => (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className={`text-3xl md:text-4xl font-black tracking-tighter ${t.title}`}>🔗 Case Match</h1>
-        <button onClick={onExit} className={`text-sm font-bold underline underline-offset-4 ${t.accentText} hover:opacity-80`}>← Exit</button>
-      </div>
-      {children}
-    </div>
-  );
 
-  if (pairs === null) return <Frame><p className={t.text}>Pulling the case files…</p></Frame>;
+  if (pairs === null) return <Frame t={t} title="🔗 Case Match" onExit={onExit}><p className={t.text}>Pulling the case files…</p></Frame>;
   if (pairs.length < 2) {
     return (
-      <Frame>
+      <Frame t={t} title="🔗 Case Match" onExit={onExit}>
         <div className={`rounded-[2rem] p-8 text-center ${t.boxLight}`}>
           <p className={`font-bold ${t.title}`}>Not enough cases to match yet.</p>
           <p className={`text-sm mt-1 ${t.text}`}>Case Match needs a few authored weekday cases this month.</p>
@@ -117,7 +120,7 @@ export default function CaseMatch({ t, dateKey, onExit }: Props) {
   if (solved) {
     const rating = mistakes === 0 ? 'Flawless recall.' : mistakes <= 2 ? 'Sharp.' : 'Matched — the misses are how it sticks.';
     return (
-      <Frame>
+      <Frame t={t} title="🔗 Case Match" onExit={onExit}>
         <div className={`rounded-[2.5rem] p-6 sm:p-10 text-center shadow-2xl border-2 ${t.boxLight}`} style={{ borderColor: `${GOLD}80` }}>
           <div className="text-5xl sm:text-6xl font-black" style={{ color: GOLD }}>{pairs.length}/{pairs.length}</div>
           <p className={`mt-2 text-lg font-bold ${t.title}`}>{rating}</p>
@@ -147,7 +150,7 @@ export default function CaseMatch({ t, dateKey, onExit }: Props) {
   };
 
   return (
-    <Frame>
+    <Frame t={t} title="🔗 Case Match" onExit={onExit}>
       <p className={`text-lg font-light ${t.text}`}>
         Tap a <strong className={t.title}>condition</strong>, then the tell-tale <strong className={t.title}>clue</strong> that goes with it.
       </p>

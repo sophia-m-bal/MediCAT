@@ -33,6 +33,21 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
+// Stable wrapper (title + exit). Kept at module scope so it isn't a new
+// component type each render — otherwise the game subtree remounts on every
+// state change and the card's slide transition never plays.
+function Frame({ t, title, onExit, children }: { t: Theme; title: string; onExit: () => void; children: React.ReactNode }) {
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className={`text-3xl md:text-4xl font-black tracking-tighter ${t.title}`}>{title}</h1>
+        <button onClick={onExit} className={`text-sm font-bold underline underline-offset-4 ${t.accentText} hover:opacity-80`}>← Exit</button>
+      </div>
+      {children}
+    </div>
+  );
+}
+
 export default function PathologySorter({ t, dateKey, onExit }: Props) {
   const { addResearchCredits } = useStatsContext();
   const [diagnosis, setDiagnosis] = useState<string>('');
@@ -110,20 +125,10 @@ export default function PathologySorter({ t, dateKey, onExit }: Props) {
 
   const restart = () => { setIdx(0); setScore(0); setFeedback(null); setSlide(''); if (deck) setDeck(shuffle(deck)); };
 
-  const Frame = ({ children }: { children: React.ReactNode }) => (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className={`text-3xl md:text-4xl font-black tracking-tighter ${t.title}`}>↔️ Pathology Sorter</h1>
-        <button onClick={onExit} className={`text-sm font-bold underline underline-offset-4 ${t.accentText} hover:opacity-80`}>← Exit</button>
-      </div>
-      {children}
-    </div>
-  );
-
-  if (deck === null) return <Frame><p className={t.text}>Shuffling the chart…</p></Frame>;
+  if (deck === null) return <Frame t={t} title="↔️ Pathology Sorter" onExit={onExit}><p className={t.text}>Shuffling the chart…</p></Frame>;
   if (deck.length === 0) {
     return (
-      <Frame>
+      <Frame t={t} title="↔️ Pathology Sorter" onExit={onExit}>
         <div className={`rounded-[2rem] p-8 text-center ${t.boxLight}`}>
           <p className={`font-bold ${t.title}`}>No findings to sort today.</p>
           <p className={`text-sm mt-1 ${t.text}`}>The Pathology Sorter runs on weekday diagnosis days.</p>
@@ -136,7 +141,7 @@ export default function PathologySorter({ t, dateKey, onExit }: Props) {
   if (idx >= deck.length) {
     const pct = Math.round((score / deck.length) * 100);
     return (
-      <Frame>
+      <Frame t={t} title="↔️ Pathology Sorter" onExit={onExit}>
         <div className={`rounded-[2.5rem] p-6 sm:p-10 text-center shadow-2xl border-2 ${t.boxLight}`} style={{ borderColor: `${GOLD}80` }}>
           <div className="text-5xl sm:text-6xl font-black" style={{ color: GOLD }}>{score}/{deck.length}</div>
           <p className={`mt-2 text-lg font-bold ${t.title}`}>
@@ -155,7 +160,7 @@ export default function PathologySorter({ t, dateKey, onExit }: Props) {
   const card = deck[idx];
 
   return (
-    <Frame>
+    <Frame t={t} title="↔️ Pathology Sorter" onExit={onExit}>
       <p className={`text-lg font-light ${t.text}`}>
         Did <strong className={t.title}>today's {diagnosis}</strong> patient present with this finding?
       </p>
