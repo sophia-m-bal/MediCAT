@@ -516,6 +516,7 @@ export default function Home() {
                       t={t}
                       attempts={guessResults.length}
                       max={daily.hintCount}
+                      grade={gradeInfo(pointsEarned, daily.hintCount, narrativeDone).letter}
                       themeEmoji={daily.themeEmoji}
                       themeName={daily.themeName}
                       dateKey={daily.dateKey}

@@ -13,17 +13,20 @@ describe('ShareResult', () => {
     // Force the clipboard path (no native share sheet in jsdom).
     Object.assign(navigator, { share: undefined, clipboard: { writeText } });
 
-    render(<ShareResult t={t} attempts={3} max={5} themeEmoji="👁️" themeName="The Eyes & Ears"
+    render(<ShareResult t={t} attempts={3} max={5} grade="B" themeEmoji="👁️" themeName="The Eyes & Ears"
       dateKey="2026-08-20" wellness={false} />);
 
     expect(screen.getByText(/3\/5/)).toBeTruthy();
     expect(screen.getByText(/The Eyes & Ears/)).toBeTruthy();
+    expect(screen.getByText(/Grade B/)).toBeTruthy();
 
     fireEvent.click(screen.getByText(/Share your result/));
     await Promise.resolve();
 
     const shared = writeText.mock.calls[0][0] as string;
     expect(shared).toContain('3/5');
+    expect(shared).toContain('Grade B');
+    expect(shared).toContain('🔬'); // B-grade performance emoji
     expect(shared).toContain('The Eyes & Ears');
     // The answer is never a prop, so it can never appear in the share text.
     expect(shared.toLowerCase()).not.toContain('glaucoma');

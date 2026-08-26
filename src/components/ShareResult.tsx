@@ -8,6 +8,7 @@ interface Props {
   t: Theme;
   attempts: number;   // guesses it took to solve
   max: number;        // total attempts allowed
+  grade: string;      // letter grade, e.g. "A", "B-"
   themeEmoji: string; // month theme, e.g. 👁️
   themeName: string;  // e.g. "The Eyes & Ears"
   dateKey: string;    // ISO date
@@ -16,13 +17,23 @@ interface Props {
 
 const GOLD = '#D4AF37';
 
+// A performance emoji keyed to the grade band — flair, never the answer.
+function gradeEmoji(grade: string): string {
+  const g = grade[0];
+  if (g === 'A') return grade === 'A+' ? '🏆' : '🎯';
+  if (g === 'B') return '🔬';
+  if (g === 'C') return '📋';
+  if (g === 'D') return '🩹';
+  return '💤';
+}
+
 /**
  * A shareable result summary. Deliberately NOT a green/yellow/grey tile grid —
  * that layout is what NYT's Wordle DMCA cites (see CLAUDE.md). This is a plain
  * text card in MediCAT's own voice, and it never contains the answer: only the
  * attempt count, the public month theme, and the date.
  */
-export default function ShareResult({ t, attempts, max, themeEmoji, themeName, dateKey, wellness }: Props) {
+export default function ShareResult({ t, attempts, max, grade, themeEmoji, themeName, dateKey, wellness }: Props) {
   const [copied, setCopied] = useState(false);
 
   const shortDate = new Date(`${dateKey}T00:00:00Z`).toLocaleDateString('en-US', {
@@ -32,10 +43,10 @@ export default function ShareResult({ t, attempts, max, themeEmoji, themeName, d
   const verb = wellness ? 'Solved' : 'Diagnosed';
   const dots = '●'.repeat(attempts) + '○'.repeat(Math.max(0, max - attempts));
 
-  // No answer anywhere in here — just the score, the theme, and the date.
+  // No answer anywhere in here — just the score, grade, theme, and the date.
   const text =
     `🩺 MediCAT — ${themeEmoji} ${themeName}\n` +
-    `${shortDate}: ${verb} it in ${attempts}/${max}\n` +
+    `${shortDate} · ${verb} in ${attempts}/${max} · Grade ${grade} ${gradeEmoji(grade)}\n` +
     `${dots}\n` +
     `Take today's case → ${url}`;
 
