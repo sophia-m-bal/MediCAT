@@ -8,6 +8,7 @@ import Hub from '../components/Hub';
 import AdminDashboard from '../components/AdminDashboard';
 import AccountPage from '../components/AccountPage';
 import OrganDiagram from '../components/OrganDiagram';
+import ShareResult from '../components/ShareResult';
 import Clipboard from '../components/Clipboard';
 import { isAdminEmail } from '../lib/admin';
 import { useGame } from '../hooks/useGame';
@@ -508,6 +509,18 @@ export default function Home() {
                           : 'Sign up to bank your points and build a streak.'}
                       </p>
                     </div>
+                  )}
+
+                  {solved && daily && (
+                    <ShareResult
+                      t={t}
+                      attempts={guessResults.length}
+                      max={daily.hintCount}
+                      themeEmoji={daily.themeEmoji}
+                      themeName={daily.themeName}
+                      dateKey={daily.dateKey}
+                      wellness={isWellness}
+                    />
                   )}
 
                   {daily?.hasContent ? (
