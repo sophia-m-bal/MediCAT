@@ -476,8 +476,9 @@ export default function Home() {
                     type="text"
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
+                    aria-label={isWellness ? "Search for today's health concept" : "Search for today's diagnosis"}
                     placeholder={isWellness ? 'Search database for the concept...' : 'Search database for diagnosis...'}
-                    className="w-full bg-black/20 border-2 border-black/30 rounded-2xl px-6 py-5 text-white placeholder-white/40 focus:outline-none focus:border-white/30 transition-all text-lg font-medium shadow-inner"
+                    className="w-full bg-black/20 border-2 border-black/30 rounded-2xl px-6 py-5 text-white placeholder-white/40 focus:border-[#D4AF37] transition-all text-lg font-medium shadow-inner"
                   />
                   
                   {filteredDiseases.length > 0 && (
@@ -496,7 +497,7 @@ export default function Home() {
                 </div>
               ) : (
                 
-                <div className="text-center p-8 bg-black/20 rounded-2xl border border-black/10 shadow-inner">
+                <div className="text-center p-8 bg-black/20 rounded-2xl border border-black/10 shadow-inner" role="status" aria-live="polite">
                   <h3 className="text-2xl font-black text-white mb-3">
                     {solved ? (isWellness ? 'Got it.' : 'Diagnosis Confirmed.') : isWellness ? 'Concept Revealed.' : 'Patient File Closed.'}
                   </h3>

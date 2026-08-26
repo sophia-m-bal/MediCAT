@@ -151,7 +151,7 @@ export default function CaseMatch({ t, dateKey, onExit }: Props) {
       <p className={`text-lg font-light ${t.text}`}>
         Tap a <strong className={t.title}>condition</strong>, then the tell-tale <strong className={t.title}>clue</strong> that goes with it.
       </p>
-      <div className="flex items-center justify-between text-sm">
+      <div className="flex items-center justify-between text-sm" role="status" aria-live="polite">
         <span className={`font-bold ${t.headline}`}>Matched {matched.size}/{pairs.length}</span>
         <span className={`font-bold ${t.headline}`}>Mismatches {mistakes}</span>
       </div>

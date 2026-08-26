@@ -216,7 +216,7 @@ export default function AnatomyLabeling({ t, dateKey, onExit }: Props) {
 
       {/* Feedback / teaching note */}
       {note && (
-        <div className={`rounded-2xl p-4 text-sm ${t.boxDark}`}>
+        <div className={`rounded-2xl p-4 text-sm ${t.boxDark}`} role="status" aria-live="polite">
           <span className={note.ok ? 'text-emerald-400 font-bold' : 'text-red-400 font-bold'}>{note.ok ? '✓ ' : '✕ '}</span>
           <span className={t.boxDarkText}>{note.text}</span>
         </div>

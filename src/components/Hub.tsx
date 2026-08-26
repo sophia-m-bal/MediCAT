@@ -74,12 +74,14 @@ export default function Hub({ t, displayName, month, dateKey, mode, topic, categ
                 <button
                   key={n.id}
                   onClick={() => setView(n.id)}
+                  aria-label={n.label}
+                  aria-current={active ? 'page' : undefined}
                   className={`shrink-0 rounded-xl px-4 py-2 text-sm font-bold transition-all ${
                     active ? 'text-[#0C0D0E] shadow-md' : `${t.text} hover:bg-black/5`
                   }`}
                   style={active ? { backgroundColor: GOLD } : undefined}
                 >
-                  <span className="mr-1.5">{n.icon}</span>
+                  <span className="mr-1.5" aria-hidden="true">{n.icon}</span>
                   <span className="hidden sm:inline">{n.label}</span>
                 </button>
               );

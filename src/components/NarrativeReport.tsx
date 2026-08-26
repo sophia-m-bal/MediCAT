@@ -170,6 +170,12 @@ export default function NarrativeReport({ daily, t, onComplete }: Props) {
               <button
                 key={`b${index}`}
                 onClick={() => handleBlankClick(index)}
+                aria-label={
+                  `Blank ${index + 1}: ` +
+                  (word
+                    ? submitted ? `${word}, ${isCorrect ? 'correct' : 'incorrect'}` : `filled with ${word}`
+                    : selectedWord ? `empty, tap to place ${selectedWord}` : 'empty')
+                }
                 draggable={!!word && !completed}
                 onDragStart={() => word && setDraggedWord(word)}
                 onDragEnd={() => { setDraggedWord(null); setDragOverBlank(null); }}
@@ -230,9 +236,18 @@ export default function NarrativeReport({ daily, t, onComplete }: Props) {
           </div>
         </div>
 
+        {/* Screen-reader announcement of the submit result (visual-only otherwise) */}
+        <p className="sr-only" role="status" aria-live="polite">
+          {completed
+            ? 'Narrative complete. Research credits granted.'
+            : correctness.some((c) => c !== null)
+              ? `${correctness.filter((c) => c === true).length} of ${daily.blanks.length} correct. Fix the highlighted blanks and resubmit.`
+              : ''}
+        </p>
+
         {/* Submit / Completion */}
         {completed ? (
-          <div className={`text-center p-6 rounded-2xl border ${t.accentBadge}`}>
+          <div className={`text-center p-6 rounded-2xl border ${t.accentBadge}`} role="status">
             <div className="text-4xl mb-3">✓</div>
             <h3 className="text-xl font-black text-white mb-1">Narrative Complete</h3>
             <p className={`text-sm ${t.boxDarkText}`}>

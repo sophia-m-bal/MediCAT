@@ -175,7 +175,7 @@ export default function PathologySorter({ t, dateKey, onExit }: Props) {
       </div>
 
       {feedback ? (
-        <div className="text-center space-y-4">
+        <div className="text-center space-y-4" role="status" aria-live="polite">
           <p className={`font-bold ${feedback.ok ? 'text-emerald-600' : 'text-red-600'}`}>
             {feedback.ok ? '✓ ' : '✕ '}{feedback.text}
           </p>
