@@ -272,7 +272,10 @@ export default function Home() {
                 </p>
               )}
               <h1 className={`text-4xl sm:text-5xl font-black tracking-tighter ${t.title}`}>Today's Briefing</h1>
-              <p className={`font-semibold mt-3 text-lg ${t.headline}`}>{daily ? formatDateLong(daily.dateKey) : formatDate(today)}</p>
+              <p className={`font-semibold mt-3 text-lg ${t.headline}`}>{daily ? formatDateLong(daily.displayIso) : formatDate(today)}</p>
+              {daily?.archiveNote && (
+                <p className={`mt-2 text-sm font-medium opacity-80 ${t.headline}`}>{daily.archiveNote}</p>
+              )}
             </div>
             <div className="mt-4 md:mt-0 flex items-center gap-3">
               <div className={`px-6 py-3 backdrop-blur-md rounded-full shadow-sm flex items-center gap-2 ${t.boxLight}`}>
@@ -543,7 +546,7 @@ export default function Home() {
                       grade={gradeInfo(pointsEarned, daily.hintCount, narrativeDone).letter}
                       themeEmoji={daily.themeEmoji}
                       themeName={daily.themeName}
-                      dateKey={daily.dateKey}
+                      dateKey={daily.displayIso}
                       wellness={isWellness}
                     />
                   )}
