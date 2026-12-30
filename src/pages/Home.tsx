@@ -32,20 +32,24 @@ const THEME = {
   accentBg: "bg-[#4C8378] hover:bg-[#3F6F66] text-white",
   accentBadge: "bg-[#4C8378]/15 text-[#3D6E63] border border-[#4C8378]/30",
 
-  // Clipboard — the patient presentation is a board, a clip and a sheet of
-  // paper rather than a dark card. Drawn flat and illustrated, with ONE outline
-  // weight throughout: the first attempt used thick borders and a hard-edged
-  // two-bar clip and read as plastic. Tokens live here so the whole surface
-  // restyles from one place and nothing downstream hardcodes a colour.
-  ink: "#2B2118",          // the single outline colour, used on every edge
-  board: "bg-[#CE9553]",   // tan board
-  boardShade: "bg-[#B87F3F]", // one darker band = thickness, without a gradient
-  paper: "bg-[#F7F1DA]",   // cream sheet
-  paperField: "bg-[#FFFDF4]", // inputs, a shade brighter than the sheet
-  paperRule: "#D9CFAE",    // ruled lines
-  paperInk: "text-[#33281C]",
-  paperInkSoft: "text-[#8A7A62]",
-  paperPlaceholder: "placeholder-[#B3A48C]",
+  // Clinical chart — the patient presentation reads as the screen a clinician
+  // works in: patient banner, label/value demographics, section tabs, findings
+  // table. Built in OUR palette on purpose; imitating a real vendor's interface
+  // would be a trade-dress problem for a product being pitched commercially.
+  // Tokens live here so the surface restyles from one place.
+  chartSurface: "bg-white",
+  chartBanner: "bg-[#F4F8F6]",
+  chartTabBar: "bg-[#FAFBFA]",
+  chartEdge: "#D8DEDA",          // hairline borders
+  chartRule: "#EDF1EF",          // row separators, lighter still
+  chartAccent: "#4C8378",
+  chartInk: "text-[#1F2D27]",
+  chartInkSoft: "text-[#7B8681]",
+  chartInkFaint: "text-[#9AA5A0]",
+  chartTag: "bg-[#E6EFEB] text-[#3D6E63]",
+  chartPending: "border border-[#C9A227]/40 bg-[#C9A227]/10 text-[#8A6D12]",
+  chartField: "bg-white",
+  chartPlaceholder: "placeholder-[#A9B2AC]",
 };
 const monthlyThemes = Array.from({ length: 12 }, () => THEME);
 
@@ -455,74 +459,80 @@ export default function Home() {
 
       {screen === 'diagnosle' && (
         <div className="max-w-2xl mx-auto p-4 py-12 animate-[fadeIn_0.5s_ease-out]">
-          {/* The case file is a clipboard: board, clip, paper. The clip sits
-              above the board and overlaps it, so the board carries top padding
-              to leave room. Everything is flat fill plus one outline weight. */}
-          <div className="relative pt-7">
+          {/* The case file is presented as a clinical chart: patient banner,
+              label/value demographics, section tabs, findings table. Built in
+              our own palette — deliberately NOT a copy of any vendor's UI. */}
+          <div className={`overflow-hidden rounded-lg border shadow-[0_10px_30px_-18px_rgba(32,48,42,.5)] ${t.chartSurface}`}
+               style={{ borderColor: t.chartEdge }}>
 
-            <svg
-              className="absolute left-1/2 top-0 z-30 -translate-x-1/2"
-              width="132" height="62" viewBox="0 0 132 62" fill="none" aria-hidden="true"
-            >
-              <path d="M44 10 Q44 3 51 3 L81 3 Q88 3 88 10 L88 26 L44 26 Z"
-                    fill="#B9BFC2" stroke={t.ink} strokeWidth="3" strokeLinejoin="round" />
-              <circle cx="66" cy="14" r="5.5" fill="#F7F1DA" stroke={t.ink} strokeWidth="3" />
-              <rect x="14" y="24" width="104" height="30" rx="8"
-                    fill="#A9B0B4" stroke={t.ink} strokeWidth="3" />
-              <rect x="26" y="31" width="80" height="4" rx="2" fill="#D6DBDD" />
-            </svg>
-
-            <div className={`relative rounded-[22px] border-[3px] p-4 pt-9 shadow-[0_14px_30px_-14px_rgba(43,33,24,.5)] ${t.board}`}
-                 style={{ borderColor: t.ink }}>
-              <div className={`pointer-events-none absolute inset-x-[3px] bottom-[3px] h-3 rounded-b-[19px] ${t.boardShade}`} />
-
-              <div className={`relative overflow-hidden rounded-[10px] border-[3px] ${t.paper}`} style={{ borderColor: t.ink }}>
-
-            <div className="px-5 pt-6 pb-4 sm:px-8 sm:pt-7" style={{ borderBottom: `2px solid ${t.paperRule}` }}>
-              <div className="flex items-baseline justify-between gap-3">
-                <div className={`font-mono text-[10px] font-bold uppercase tracking-[0.25em] ${t.paperInkSoft}`}>Patient Presentation</div>
-                <div className={`font-mono text-[10px] ${t.paperInkSoft}`}>
-                  {guessResults.length} / {daily?.hintCount ?? 5}
-                </div>
-              </div>
-
-              {/* Demographics. Diagnose days only — a wellness day teaches a
-                  concept, so there is no patient and this doesn't render. */}
-              {daily?.patient && (
+            {/* Patient banner */}
+            <div className={`px-5 py-4 ${t.chartBanner}`} style={{ borderBottom: `3px solid ${t.chartAccent}` }}>
+              {daily?.patient ? (
                 <>
-                  <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                    <span className={`text-lg font-bold ${t.chartInk}`}>{daily.patient.listed}</span>
+                    <span className={`rounded-sm px-2 py-0.5 font-mono text-[11px] font-semibold ${t.chartTag}`}>
+                      MRN {daily.patient.mrn}
+                    </span>
+                    <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${t.chartPending}`}>
+                      Undiagnosed
+                    </span>
+                    <span className={`ml-auto font-mono text-[11px] ${t.chartInkSoft}`}>
+                      Attempt {guessResults.length} / {daily?.hintCount ?? 5}
+                    </span>
+                  </div>
+                  <div className="mt-3 grid grid-cols-2 gap-x-5 gap-y-2 sm:grid-cols-4">
                     {([
-                      ['Patient', daily.patient.listed],
-                      ['Age / Sex', `${daily.patient.ageLabel} · ${daily.patient.sex}`],
-                      ['Height', daily.patient.heightImperial],
-                      ['Weight', `${daily.patient.weightLb} lb`],
+                      ['Age', daily.patient.ageLabel],
+                      ['Sex', daily.patient.sexLabel],
+                      ['Height', `${daily.patient.heightCm} cm`],
+                      ['Weight', `${daily.patient.weightKg} kg`],
                     ] as const).map(([label, value]) => (
                       <div key={label}>
-                        <div className={`font-mono text-[9px] uppercase tracking-wider ${t.paperInkSoft}`}>{label}</div>
-                        <div className={`text-[15px] font-semibold ${t.paperInk}`}>{value}</div>
+                        <div className={`font-mono text-[9px] uppercase tracking-wider ${t.chartInkSoft}`}>{label}</div>
+                        <div className={`text-sm font-semibold ${t.chartInk}`}>{value}</div>
                       </div>
                     ))}
                   </div>
                   {daily.patient.note && (
-                    <p className={`mt-3 text-[13px] italic ${t.paperInkSoft}`}>{daily.patient.note}</p>
+                    <p className={`mt-2.5 text-[12px] italic ${t.chartInkSoft}`}>{daily.patient.note}</p>
                   )}
                 </>
+              ) : (
+                // Wellness days teach a concept, so there is no patient to band.
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className={`text-lg font-bold ${t.chartInk}`}>Today's Concept</span>
+                  <span className={`font-mono text-[11px] ${t.chartInkSoft}`}>
+                    Attempt {guessResults.length} / {daily?.hintCount ?? 5}
+                  </span>
+                </div>
               )}
             </div>
 
-            <div className="p-5 sm:p-8">
+            {/* Section tabs. Only the first is live; the rest name what the
+                other screens cover, so the chart reads as part of a record. */}
+            <div className={`flex border-b px-3 text-[13px] font-semibold ${t.chartTabBar}`} style={{ borderColor: t.chartEdge }}>
+              <div className="border-b-2 px-3 py-2.5" style={{ borderColor: t.chartAccent, color: t.chartAccent }}>
+                Presentation
+              </div>
+              {['Vitals', 'History', 'Orders'].map((label) => (
+                <div key={label} className={`px-3 py-2.5 ${t.chartInkFaint}`}>{label}</div>
+              ))}
+            </div>
 
-              <div className="mb-8">
-                <h3 className={`mb-1 font-mono text-[10px] font-bold uppercase tracking-[0.25em] ${t.paperInkSoft}`}>Chart Notes</h3>
+            <div className="px-5 py-4">
+
+              <div className="mb-6">
+                <h3 className={`mb-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] ${t.chartInkSoft}`}>Presenting findings</h3>
                 <ul>
                   {daily?.symptoms?.map((symp, i) => (
-                    <li key={i} className={`flex items-start gap-4 py-3 text-[16px] leading-relaxed last:border-0 ${t.paperInk}`}
-                        style={{ borderBottom: `1px solid ${t.paperRule}` }}>
-                      <span className={`mt-1 font-mono text-xs ${t.paperInkSoft}`}>{String(i + 1).padStart(2, '0')}</span>
+                    <li key={i} className={`flex items-start gap-4 py-2.5 text-[14px] leading-relaxed last:border-0 ${t.chartInk}`}
+                        style={{ borderBottom: `1px solid ${t.chartRule}` }}>
+                      <span className={`mt-0.5 font-mono text-[11px] ${t.chartInkFaint}`}>{String(i + 1).padStart(2, '0')}</span>
                       <span>{symp}</span>
                     </li>
                   )) || (
-                    <li className={`py-3 italic ${t.paperInkSoft}`}>
+                    <li className={`py-3 italic ${t.chartInkSoft}`}>
                       {dailyLoading
                         ? 'Loading today’s case file…'
                         : notAuthored
@@ -537,29 +547,31 @@ export default function Home() {
               {guessResults.length > 0 && (
                 <div className="space-y-3 mb-8">
                   {guessResults.map((result, i) => (
-                    <div key={i} className={`h-14 w-full rounded-lg flex items-center gap-3 px-5 font-bold text-lg transition-all duration-500 ${
+                    <div key={i} className={`flex items-center gap-2.5 rounded-sm border-l-[3px] px-4 py-2.5 text-[13px] transition-all duration-500 ${
                       result.correct
-                        ? 'bg-emerald-700/10 border-2 border-emerald-700/60 text-emerald-900'
-                        : 'bg-[#B4553F]/[.07] border-2 border-[#B4553F]/40 text-[#8E4432] line-through decoration-[#8E4432]/40'
+                        ? 'border-emerald-700 bg-emerald-700/[.07]'
+                        : 'border-[#B4553F] bg-[#B4553F]/[.06]'
                     }`}>
-                      <span>{result.correct ? '✓' : '✗'}</span>
-                      {result.guess}
+                      <span className={`font-bold ${result.correct ? 'text-emerald-800' : 'text-[#8E4432]'}`}>
+                        {result.correct ? 'Confirmed' : 'Rejected'}
+                      </span>
+                      <span className={result.correct ? 'text-emerald-900' : 'text-[#6E554C] line-through'}>{result.guess}</span>
                     </div>
                   ))}
                 </div>
               )}
 
               {phase === 'guessing' && daily?.name && !notAuthored && (
-                <p className={`mb-3 text-sm font-semibold ${t.paperInkSoft}`}>
+                <p className={`mb-3 text-sm font-semibold ${t.chartInkSoft}`}>
                   {(daily?.hintCount ?? 5) - guessResults.length} attempt{(daily?.hintCount ?? 5) - guessResults.length === 1 ? '' : 's'} left — start typing to search the database.
                 </p>
               )}
 
               {phase === 'guessing' ? (
                 (notAuthored || !daily?.name) ? (
-                <div className="rounded-lg p-6 text-center" style={{ border: `2px solid ${t.paperRule}` }}>
-                  <p className={`font-bold ${t.paperInk}`}>No case is scheduled for today yet.</p>
-                  <p className={`text-sm mt-1 ${t.paperInkSoft}`}>Check back soon — or explore the rest of the clinic.</p>
+                <div className="rounded-lg p-6 text-center" style={{ border: `2px solid ${t.chartRule}` }}>
+                  <p className={`font-bold ${t.chartInk}`}>No case is scheduled for today yet.</p>
+                  <p className={`text-sm mt-1 ${t.chartInkSoft}`}>Check back soon — or explore the rest of the clinic.</p>
                   <button onClick={() => setScreen('hub')} className="mt-4 rounded-full px-6 py-2.5 font-bold text-[#20302A]" style={{ backgroundColor: '#D4AF37' }}>
                     Go to the Waiting Room →
                   </button>
@@ -572,18 +584,18 @@ export default function Home() {
                     onChange={(e) => setSearchInput(e.target.value)}
                     aria-label={isWellness ? "Search for today's health concept" : "Search for today's diagnosis"}
                     placeholder={isWellness ? 'Search database for the concept...' : 'Search database for diagnosis...'}
-                    className={`w-full rounded-lg border-2 px-5 py-3.5 text-[16px] font-medium transition-all focus:outline-none ${t.paperField} ${t.paperInk} ${t.paperPlaceholder}`}
-                    style={{ borderColor: t.ink }}
+                    className={`w-full rounded-sm border px-4 py-2.5 text-[14px] transition-all focus:outline-none ${t.chartField} ${t.chartInk} ${t.chartPlaceholder}`}
+                    style={{ borderColor: t.chartEdge }}
                   />
                   
                   {filteredDiseases.length > 0 && (
-                    <div className={`absolute bottom-full left-0 w-full mb-2 max-h-56 overflow-y-auto border-2 rounded-lg shadow-xl z-50 ${t.paper}`} style={{ borderColor: t.ink }}>
+                    <div className={`absolute bottom-full left-0 w-full mb-1 max-h-56 overflow-y-auto border rounded-sm shadow-lg z-50 ${t.chartSurface}`} style={{ borderColor: t.chartEdge }}>
                       {filteredDiseases.map(d => (
                         <button
                           key={d}
                           onClick={() => handleGuess(d)}
-                          className={`w-full text-left px-5 py-3 font-bold transition-colors last:border-0 hover:bg-black/[.04] ${t.paperInk}`}
-                          style={{ borderBottom: `1px solid ${t.paperRule}` }}
+                          className={`w-full text-left px-4 py-2.5 text-[14px] font-semibold transition-colors last:border-0 hover:bg-black/[.03] ${t.chartInk}`}
+                          style={{ borderBottom: `1px solid ${t.chartRule}` }}
                         >
                           {d}
                         </button>
@@ -594,11 +606,11 @@ export default function Home() {
                 )
               ) : (
 
-                <div className="text-center p-8 rounded-lg" style={{ border: `2px solid ${t.paperRule}` }} role="status" aria-live="polite">
-                  <h3 className={`text-2xl font-black mb-3 ${t.paperInk}`}>
+                <div className="text-center p-8 rounded-lg" style={{ border: `2px solid ${t.chartRule}` }} role="status" aria-live="polite">
+                  <h3 className={`text-2xl font-black mb-3 ${t.chartInk}`}>
                     {solved ? (isWellness ? 'Got it.' : 'Diagnosis Confirmed.') : isWellness ? 'Concept Revealed.' : 'Patient File Closed.'}
                   </h3>
-                  <p className={`mb-6 ${t.paperInkSoft}`}>
+                  <p className={`mb-6 ${t.chartInkSoft}`}>
                     {solved
                       ? isWellness
                         ? 'Nicely done. Complete the report to lock in your points.'
@@ -614,7 +626,7 @@ export default function Home() {
                           Point{pointsEarned === 1 ? '' : 's'} Today
                         </span>
                       </div>
-                      <p className={`text-xs italic ${t.paperInkSoft}`}>
+                      <p className={`text-xs italic ${t.chartInkSoft}`}>
                         {isAccount
                           ? 'Banked to your lifetime Diagnostic Points.'
                           : 'Sign up to bank your points and build a streak.'}
@@ -654,7 +666,7 @@ export default function Home() {
                   <div className="mt-4">
                     <button
                       onClick={() => setScreen('hub')}
-                      className={`text-sm font-bold underline underline-offset-4 ${t.paperInkSoft} hover:opacity-80`}
+                      className={`text-sm font-bold underline underline-offset-4 ${t.chartInkSoft} hover:opacity-80`}
                     >
                       Proceed to the Waiting Room →
                     </button>
@@ -662,8 +674,6 @@ export default function Home() {
                 </div>
               )}
 
-            </div>
-              </div>
             </div>
           </div>
         </div>
