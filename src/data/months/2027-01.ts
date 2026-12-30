@@ -510,8 +510,15 @@ export const january2027: MonthData = {
         "Bladder and bowel control are affected as well",
         "A structure that should have zipped itself shut in the first month of pregnancy left part of the cord uncovered",
       ],
-      // VERIFY: folic acid risk reduction magnitude; timing of neural tube
-      // closure; proportion with associated hydrocephalus
+      // VERIFIED 2026-12-30 — the neural tube closes by about four weeks, which
+      // is genuinely often before a pregnancy is recognised, and that is the
+      // whole reason pre-conception supplementation and flour fortification
+      // exist. "Substantially reduces the risk" is correct and deliberately
+      // unquantified: the headline ~70% comes from the MRC trial in women who
+      // had already had an affected pregnancy, so it is not a figure to hand a
+      // general reader as their own risk reduction. Leave it unnumbered.
+      // "Many affected children also develop" hydrocephalus is the right
+      // strength — it is common with myelomeningocele, not universal.
       narrative:
         "Very early in pregnancy, a flat sheet of cells rolls up and closes to form the neural [BLANK], which becomes the brain and spinal cord. Spina bifida results when part of it fails to close, leaving the cord and its coverings exposed through a gap in the [BLANK]. Effects depend on how high up the gap sits: the higher it is, the more function below it is [BLANK]. Many affected children also develop a build-up of fluid in the brain. Because closure happens in the first weeks — often before a pregnancy is recognised — taking [BLANK] acid before and during early pregnancy substantially reduces the risk, which is why some countries add it to [BLANK].",
       blanks: ["tube", "spine", "affected", "folic", "flour"],
@@ -651,8 +658,19 @@ export const january2027: MonthData = {
         "They are terrified by the sight of water offered to drink",
         "The virus has travelled slowly up a nerve from the bite to the brain — and once it arrives, almost nobody survives",
       ],
-      // VERIFY: incubation period range; near-100% fatality once symptomatic;
-      // dogs as the dominant source of human cases worldwide
+      // VERIFIED 2026-12-30 — all three check out. Dogs account for the large
+      // majority of human cases worldwide (WHO puts it as high as 99%), so
+      // "the great majority" is safe and does not need a figure. Incubation is
+      // typically weeks to months. It is effectively always fatal once
+      // symptoms appear, and prompt wound washing plus post-exposure
+      // vaccination is close to fully effective — which is why the narrative
+      // must keep pivoting to that rather than ending on the fatality.
+      // NOTE for Sophia, a content choice and not an error: "bats" sits in the
+      // wordBank only as a distractor, which is right for the worldwide claim
+      // as written. But for a mostly US audience bats are the main domestic
+      // source, and bat exposures are easy to miss — US guidance treats waking
+      // to a bat in the room as an exposure. Worth a future wellness day;
+      // do not fix it by weakening the "worldwide … dogs" line, which is correct.
       narrative:
         "Rabies is a viral infection passed on through the bite or saliva of an infected animal; worldwide, [BLANK] are responsible for the great majority of human cases. After a bite the virus travels slowly along [BLANK] toward the brain, which is why the incubation period is typically weeks to months and the original wound is often long [BLANK]. Once symptoms begin, the disease is almost invariably [BLANK] — there is effectively no treatment at that stage. That is what makes the window before symptoms so important: thorough wound washing plus vaccination given promptly after exposure is highly [BLANK], and is the entire reason rabies remains survivable at all.",
       blanks: ["dogs", "nerves", "forgotten", "fatal", "effective"],
