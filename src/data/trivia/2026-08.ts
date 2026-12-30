@@ -82,7 +82,9 @@ export const august2026Trivia: Record<string, string> = {
     "\"Glaucoma\" comes from glaukos, Greek for a pale blue-grey gleam - the colour ancient physicians noticed in an affected eye. They named the disease after a sign that only appears at the very end of it.",
 
   // Tue · Conjunctivitis (Pink Eye)
-  // VERIFY: Fleming discovered lysozyme 1922, from his own nasal mucus
+  // VERIFIED 2026-12-30 - Fleming described lysozyme in 1922 and penicillin in 1928, so the
+  // six-year gap is right. The nasal-mucus-on-a-culture-plate story is his own
+  // account and is standard in the literature.
   "2026-08-11":
     "Your tears contain lysozyme, an enzyme that ruptures bacteria. Alexander Fleming found it in 1922 - six years before penicillin - when he had a cold and a drip from his nose cleared a patch in a bacterial culture.",
 
@@ -101,7 +103,8 @@ export const august2026Trivia: Record<string, string> = {
     "The colours of a bruise are your body taking blood apart. Purple is haemoglobin, green is biliverdin, yellow is bilirubin - the same pigments that colour bile and urine. You're watching your own recycling happen on a one-week schedule.",
 
   // Sat · Vision Screening & the Eye Chart
-  // VERIFY: Snellen 1862; optotypes on a 5x5 grid
+  // VERIFIED 2026-12-30 - Snellen published the optotypes in 1862 and built them on a 5x5 grid
+  // with stroke width one-fifth of letter height. Both specifics check out.
   "2026-08-15":
     "The letters on an eye chart aren't a typeface. They're optotypes, drawn on a five-by-five grid so that every stroke is exactly one-fifth of the letter's height. Snellen worked them out in 1862 and we're still reading them.",
 
@@ -111,7 +114,9 @@ export const august2026Trivia: Record<string, string> = {
     "Before electronics there was the ear trumpet, and Beethoven owned several. He also reportedly clenched a rod attached to his piano between his teeth to feel the notes through his jaw - bone conduction, long before anyone had a name for it.",
 
   // Mon · Age-Related Macular Degeneration
-  // VERIFY: Amsler grid, 1945
+  // VERIFIED 2026-12-30 - Marc Amsler's grid dates to 1945. The self-test instructions as
+  // written (cover one eye, fix on the centre dot, watch for distortion or a
+  // missing patch) match how it is actually used.
   "2026-08-17":
     "One of the most useful tests in ophthalmology is a square of graph paper. The Amsler grid, from 1945: cover one eye, stare at the centre dot, and if the lines bend or a patch goes missing, that's worth a phone call.",
 
@@ -125,7 +130,10 @@ export const august2026Trivia: Record<string, string> = {
     "Two-eyed depth perception only really operates out to about six metres. Beyond that your brain switches entirely to other cues - relative size, motion, perspective - which is why people with sight in one eye judge distance perfectly well on an open road.",
 
   // Thu · Thyroid Eye Disease
-  // VERIFY: Graves 1835 (Dublin), von Basedow 1840 (Germany)
+  // VERIFIED 2026-12-30 - Graves described it in Dublin in 1835 and Basedow in Germany in
+  // 1840, so "a few years later" is right. Note the entry deliberately does NOT
+  // claim Graves was first: Caleb Parry (observed 1786, published 1825) and
+  // Flajani (1802) both precede him. Do not add a "first" to this one.
   "2026-08-20":
     "Graves' disease and Basedow's disease are the same illness. Robert Graves described it in Dublin in 1835; Karl von Basedow described it independently in Germany a few years later. Which name you use still depends largely on where you trained.",
 
@@ -143,7 +151,14 @@ export const august2026Trivia: Record<string, string> = {
     "The eye got the first approved gene therapy partly because it is \"immune-privileged\" - the immune system polices it unusually lightly. That's the same reason a corneal transplant can succeed without tissue matching, which almost no other transplant manages.",
 
   // Mon · Diabetic Retinopathy
-  // VERIFY: retina's oxygen consumption per gram vs other tissues
+  // VERIFIED 2026-12-30 — holds, but the hedge "is thought to" is load-bearing
+  // and must stay. Per-gram retinal oxygen consumption above the brain's is
+  // well attested (Anderson & Saltzman 1964; Ames 1992), and one review puts
+  // it at ~3x cerebral cortex. But sources split between "the highest of any
+  // tissue" and the more cautious "one of the highest", and no firm HUMAN
+  // value exists — direct measurement is invasive, so the figures are
+  // extrapolated from animal retina. Do not promote this to a flat "the
+  // highest" or attach a number.
   "2026-08-24":
     "Gram for gram, the retina is thought to burn more oxygen than any other tissue in the body - more even than the brain. That appetite is exactly why it suffers first when small blood vessels begin to fail.",
 

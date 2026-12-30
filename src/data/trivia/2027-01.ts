@@ -33,7 +33,9 @@ export const january2027Trivia: Record<string, string> = {
     "Because patients are often awake while the electrode is positioned, surgical teams can watch the effect arrive. A hand that has trembled for a decade can go still partway through a sentence — and start again the moment the current is switched off.",
 
   // Mon · Alzheimer's Disease
-  // VERIFY: Auguste Deter, 1901, and the 1996 rediscovery of her file
+  // VERIFIED 2026-12-30 - Auguste Deter was admitted in November 1901, and the line "Ich habe
+  // mich verloren" ("I have lost myself") is documented. Her case file was long
+  // believed lost and was rediscovered in 1995.
   "2027-01-04":
     "Alois Alzheimer's first patient was a woman named Auguste Deter, admitted in 1901. When he asked her to write her name she couldn't finish it, and said: \"I have lost myself.\" Her original case file was thought destroyed and was rediscovered in the 1990s.",
 
@@ -69,14 +71,15 @@ export const january2027Trivia: Record<string, string> = {
     "The barrier was discovered by accident. In the 1880s Paul Ehrlich injected dye into animals to trace where it travelled, and found every organ stained except the brain. A student later injected dye directly into the fluid around the brain — and this time only the brain stained.",
 
   // Mon · Parkinson's Disease
-  // VERIFY: James Parkinson's 1817 essay, his political activity, and his
-  // palaeontology — all documented, but check the details
+  // VERIFIED 2026-12-30 - "An Essay on the Shaking Palsy", 1817. Parkinson really did publish
+  // political pamphlets under the pseudonym Old Hubert, and was a serious
+  // palaeontologist. Both asides are true.
   "2027-01-11":
     "James Parkinson described the disease in 1817 in \"An Essay on the Shaking Palsy.\" Medicine was arguably his side interest: he was a political radical who published pamphlets under a pseudonym, and a serious enough fossil collector that his work on palaeontology outsold his medical writing.",
 
   // Tue · Encephalitis
-  // VERIFY: encephalitis lethargica epidemic c. 1917-1928; the Awakenings
-  // L-DOPA story; cause never identified
+  // VERIFIED 2026-12-30 - The encephalitis lethargica epidemic ran roughly 1917-1928, and
+  // Sacks gave L-DOPA to surviving patients in 1969, which is "the late 1960s".
   "2027-01-12":
     "Between roughly 1917 and 1928 an epidemic of encephalitis lethargica swept the world, leaving survivors frozen in a statue-like state for decades. In the late 1960s Oliver Sacks gave some of them L-DOPA and watched them wake up after forty years. The cause of the epidemic has never been established.",
 
@@ -97,7 +100,11 @@ export const january2027Trivia: Record<string, string> = {
     "The definition of a mini-stroke used to be a clock: symptoms that cleared within twenty-four hours. Better scanning undermined that, because many of those people turned out to have small areas of permanent damage anyway. The definition was rewritten around what the tissue shows rather than how long the symptoms lasted.",
 
   // Sat · Head Injuries and Sport
-  // VERIFY: Martland's 1928 "punch drunk" paper and the line to modern CTE
+  // VERIFIED 2026-12-30 - Harrison Martland's "Punch Drunk" appeared in JAMA in 1928 and he
+  // was indeed a pathologist (Essex County medical examiner). One nuance: that
+  // paper was built on clinical observation of living fighters, not a series of
+  // autopsies, so "examined them" is right but must not be sharpened into any
+  // claim that he autopsied them.
   "2027-01-16":
     "The first medical description of lasting damage from repeated head blows was published in 1928 and called \"punch drunk\" — written about boxers, by a pathologist who had examined them. It took most of a century, and a different sport, for the idea to be taken seriously.",
 
@@ -133,17 +140,21 @@ export const january2027Trivia: Record<string, string> = {
     "There is a bedside test for this that costs nothing: hold something cold against a drooping eyelid for a couple of minutes. In myasthenia the lid often lifts, because cold slows the enzyme that clears the chemical signal, leaving more of it to work with. Few conditions improve so visibly with an ice pack.",
 
   // Fri · Spinal Cord Injury
-  // VERIFY: Guttmann, Stoke Mandeville 1948, and the line to the Paralympics
+  // VERIFIED 2026-12-30 - Guttmann's archery competition was held at Stoke Mandeville on 29
+  // July 1948, the opening day of the London Olympics, so "deliberately timed to
+  // coincide" is accurate rather than coincidence.
   "2027-01-22":
     "The Paralympic Games began in a hospital. In 1948 Ludwig Guttmann organised an archery competition for patients with spinal injuries at Stoke Mandeville, deliberately timed to coincide with the London Olympics. He was arguing, through sport, that these patients had futures — which at the time was not the prevailing view.",
 
   // Sat · Winter, Light and Mood
-  // VERIFY: Rosenthal's 1984 description and his own experience of it
+  // VERIFIED 2026-12-30 - Rosenthal and colleagues named seasonal affective disorder in 1984,
+  // and Rosenthal had moved from South Africa to the north-eastern US.
   "2027-01-23":
     "Seasonal affective disorder was named in 1984 by a researcher who had moved from South Africa to the north-eastern United States and noticed his own productivity collapsing every winter. He went looking for an explanation for himself and ended up describing it for everyone else.",
 
   // Sun · How the Brain Cleans Itself
-  // VERIFY: the 2012 naming of the glymphatic system; the 20% energy figure
+  // VERIFIED 2026-12-30 - The glymphatic system was named in 2012, the "g" from glia. The
+  // brain being about a fiftieth of body weight checks out (roughly 2%).
   "2027-01-24":
     "The clearance system was given its name in 2012 — glymphatic, borrowing the \"g\" from glia, the supporting cells that appear to drive it. It is a strikingly young idea for something so basic. Your brain is roughly a fiftieth of your body weight and uses something like a fifth of your energy, so the waste has to go somewhere.",
 
@@ -153,7 +164,9 @@ export const january2027Trivia: Record<string, string> = {
     "Around 2,400 years ago someone in the Hippocratic tradition wrote a text called \"On the Sacred Disease\" whose entire argument was that it isn't sacred at all. Epilepsy came from the brain, the author insisted, like any other illness — one of the earliest surviving arguments that disease has natural causes rather than divine ones.",
 
   // Tue · Rabies
-  // VERIFY: Joseph Meister, 1885, and his later role at the Pasteur Institute
+  // VERIFIED 2026-12-30 - Pasteur treated Joseph Meister, aged nine, in 1885; Pasteur was a
+  // chemist and not a licensed physician; Meister later worked at the Institut
+  // Pasteur. All three details hold.
   "2027-01-26":
     "In 1885 Louis Pasteur treated a nine-year-old boy named Joseph Meister who had been badly bitten by a rabid dog. Pasteur was not a physician and the treatment had never been tried in a person. The boy lived, and years later worked at the institute that Pasteur's fame built.",
 
@@ -180,7 +193,8 @@ export const january2027Trivia: Record<string, string> = {
     "The valve that made shunts reliable was designed by a toolmaker, not a doctor. John Holter's son Casey was born with spina bifida in 1955 and developed hydrocephalus as a baby; the valves of the day kept failing, so Holter built a better one in his own workshop within weeks. It worked — but Casey had already been injured by the earlier attempts, and died at five. His father endowed a lecture prize in his name.",
 
   // Thu · Guillain-Barré Syndrome
-  // VERIFY: Strohl as the dropped third author on the 1916 paper
+  // VERIFIED 2026-12-30 - The 1916 paper was by Guillain, Barre and Strohl, and Strohl is
+  // indeed the one dropped from the eponym.
   "2027-01-28":
     "The 1916 paper describing this had three authors: Guillain, Barré and a third named Strohl. Only the first two made it into the name. He is occasionally reinstated in textbooks as a matter of fairness, and then quietly dropped again the next edition.",
 

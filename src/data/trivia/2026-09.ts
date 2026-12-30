@@ -35,7 +35,10 @@ export const september2026Trivia: Record<string, string> = {
     "The machine that shatters kidney stones with sound waves came out of aviation. Engineers at an aircraft company noticed that raindrops striking a fast-moving plane damaged it from the inside without marking the surface — and realised the same physics could break a stone without cutting anyone open.",
 
   // Sat · Hydration
-  // VERIFY: the 1945 origin of the eight-glasses figure and the food clause
+  // VERIFIED 2026-12-30 - The trail does lead to the 1945 US Food and Nutrition Board
+  // recommendation of about 2.5 litres a day, whose very next line notes that
+  // most of that quantity is already present in prepared foods. That omitted
+  // sentence is the whole point of the entry and is genuine.
   "2026-09-05":
     "Nobody can find a solid scientific source for \"eight glasses a day.\" The trail usually leads to a 1945 recommendation that did suggest a similar volume — and then added, in a line that never got quoted, that most of it is already present in the food you eat.",
 
@@ -90,7 +93,9 @@ export const september2026Trivia: Record<string, string> = {
     "Citrate, the thing that makes lemons sour, binds calcium in urine and stops it crystallising. That's the reasoning behind the occasionally-prescribed \"lemonade therapy\" — and one of the few pieces of kitchen-cupboard advice in urology with an actual mechanism behind it.",
 
   // Sun · Kidney Transplant
-  // VERIFY: 1954 Herrick twins, Joseph Murray, Nobel 1990
+  // VERIFIED 2026-12-30 - Joseph Murray, Boston, 23 December 1954, between the identical
+  // Herrick twins. "First genuinely successful" is the correct framing: earlier
+  // attempts were made and failed, so do not shorten this to "the first".
   "2026-09-13":
     "The first genuinely successful kidney transplant, in Boston in 1954, worked for a reason nobody could yet replicate: the donor and recipient were identical twins, so there was nothing for the immune system to object to. The surgeon received a Nobel Prize for it thirty-six years later.",
 

@@ -735,14 +735,24 @@ export const january2027: MonthData = {
         "Education and mental activity seem to build a buffer",
         "No supplement has been shown to prevent dementia",
       ],
-      // VERIFY: current Lancet Commission modifiable risk factor list and the
-      // proportion attributed to them. Hearing loss is ON the list, but see the
-      // standing constraint below — do NOT strengthen it.
+      // VERIFIED 2026-12-30 — checked against the Lancet Commission's own
+      // 2024 report. The standing list is 14 modifiable risk factors, up from
+      // 12 in 2020, with ~45% of cases "potentially preventable" (was ~40%).
+      // The two 2024 additions are high midlife LDL cholesterol (7%) and
+      // untreated vision loss in late life (2%); cholesterol has been added to
+      // the cardiovascular clause above on the strength of that.
+      // Deliberately keep "a substantial share" rather than printing 45%:
+      // that is a theoretical population-attributable ceiling assuming every
+      // factor is fully eliminated, not an individual's risk reduction, and
+      // non-experts reliably read it as the latter. Do not "improve" it to a
+      // number.
       // ⚠️ CONSTRAINT: never imply hearing aids PREVENT dementia. The
       // association is real; a UK Biobank hearing-aid paper was RETRACTED.
-      // "Associated with" is the ceiling.
+      // "Associated with" is the ceiling. The same ceiling now applies to
+      // vision: treating cataracts is associated with lower risk, not proven
+      // to prevent.
       narrative:
-        "A substantial share of dementia risk is linked to factors that can in principle be [BLANK], which is a more hopeful picture than the fatalism around the subject suggests. Much of the list is cardiovascular — blood pressure, smoking, diabetes, physical inactivity — because what damages small blood vessels in the heart also damages them in the [BLANK]. Untreated hearing loss is on the list too, and is [BLANK] with faster cognitive decline, though that relationship is not the same as proof that treating it prevents dementia. Education and mentally demanding activity appear to build what researchers call cognitive [BLANK], a buffer that delays when symptoms become apparent. No [BLANK] has been shown to prevent dementia, whatever the packaging claims.",
+        "A substantial share of dementia risk is linked to factors that can in principle be [BLANK], which is a more hopeful picture than the fatalism around the subject suggests. Much of the list is cardiovascular — blood pressure, cholesterol, smoking, diabetes, physical inactivity — because what damages small blood vessels in the heart also damages them in the [BLANK]. Untreated hearing loss is on the list too, and is [BLANK] with faster cognitive decline, though that relationship is not the same as proof that treating it prevents dementia. Education and mentally demanding activity appear to build what researchers call cognitive [BLANK], a buffer that delays when symptoms become apparent. No [BLANK] has been shown to prevent dementia, whatever the packaging claims.",
       blanks: ["changed", "brain", "associated", "reserve", "supplement"],
       wordBank: ["changed", "brain", "associated", "reserve", "supplement", "inherited", "liver", "proven"],
     },
