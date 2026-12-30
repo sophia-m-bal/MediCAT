@@ -31,6 +31,21 @@ const THEME = {
   accentText: "text-[#3D6E63]",
   accentBg: "bg-[#4C8378] hover:bg-[#3F6F66] text-white",
   accentBadge: "bg-[#4C8378]/15 text-[#3D6E63] border border-[#4C8378]/30",
+
+  // Clipboard — the patient presentation is a board, a clip and a sheet of
+  // paper rather than a dark card. Drawn flat and illustrated, with ONE outline
+  // weight throughout: the first attempt used thick borders and a hard-edged
+  // two-bar clip and read as plastic. Tokens live here so the whole surface
+  // restyles from one place and nothing downstream hardcodes a colour.
+  ink: "#2B2118",          // the single outline colour, used on every edge
+  board: "bg-[#CE9553]",   // tan board
+  boardShade: "bg-[#B87F3F]", // one darker band = thickness, without a gradient
+  paper: "bg-[#F7F1DA]",   // cream sheet
+  paperField: "bg-[#FFFDF4]", // inputs, a shade brighter than the sheet
+  paperRule: "#D9CFAE",    // ruled lines
+  paperInk: "text-[#33281C]",
+  paperInkSoft: "text-[#8A7A62]",
+  paperPlaceholder: "placeholder-[#B3A48C]",
 };
 const monthlyThemes = Array.from({ length: 12 }, () => THEME);
 
@@ -158,9 +173,31 @@ export default function Home() {
   );
 
   const dailyPool = daily?.pool ?? [];
-  const filteredDiseases = searchInput.length > 1
-    ? dailyPool.filter((d) => d.toLowerCase().includes(searchInput.toLowerCase()))
-    : [];
+  // Autocomplete behaves the way a search box is expected to: it answers from
+  // the FIRST character, and it matches the start of a name, not the middle.
+  //
+  // It used to wait for two characters and then use `includes`, which was wrong
+  // in both directions. One letter gave nothing at all, and once it did fire, a
+  // single letter matched anywhere in the string — "u" returned "Glaucoma" and
+  // "Concussion" and buried the entries actually beginning with U.
+  //
+  // Ranking: names starting with the query first, then names where a later WORD
+  // starts with it, so "kid" offers "Kidney Stones" before "Horseshoe Kidney".
+  // An entry matches on ANY of its terms — title or synonym — but only its
+  // canonical name is shown, so one answer never occupies two rows.
+  // Capped at 8 so the list can't grow tall enough to cover the chart notes.
+  const filteredDiseases = (() => {
+    const q = searchInput.trim().toLowerCase();
+    if (!q) return [];
+    const startsWith: string[] = [];
+    const wordStartsWith: string[] = [];
+    for (const item of dailyPool) {
+      if (item.terms.some((term) => term.startsWith(q))) startsWith.push(item.name);
+      else if (item.terms.some((term) => term.split(/[\s\-/(]+/).some((w) => w.startsWith(q))))
+        wordStartsWith.push(item.name);
+    }
+    return [...startsWith, ...wordStartsWith].slice(0, 8);
+  })();
 
   const handleGuess = (guess: string) => {
     submitGuess(guess);
@@ -418,29 +455,74 @@ export default function Home() {
 
       {screen === 'diagnosle' && (
         <div className="max-w-2xl mx-auto p-4 py-12 animate-[fadeIn_0.5s_ease-out]">
-          <div className={`rounded-[2.5rem] shadow-2xl overflow-hidden relative ${t.boxDark}`}>
-            
-            <div className="bg-black/20 px-5 py-5 sm:px-8 sm:py-6 border-b border-black/20 flex justify-between items-center gap-3">
-              <div>
-                <div className={`font-bold tracking-widest text-xs uppercase mb-1 ${t.boxDarkAccent}`}>Active Case File</div>
-                <h2 className="text-2xl font-black text-white">Patient Presentation</h2>
+          {/* The case file is a clipboard: board, clip, paper. The clip sits
+              above the board and overlaps it, so the board carries top padding
+              to leave room. Everything is flat fill plus one outline weight. */}
+          <div className="relative pt-7">
+
+            <svg
+              className="absolute left-1/2 top-0 z-30 -translate-x-1/2"
+              width="132" height="62" viewBox="0 0 132 62" fill="none" aria-hidden="true"
+            >
+              <path d="M44 10 Q44 3 51 3 L81 3 Q88 3 88 10 L88 26 L44 26 Z"
+                    fill="#B9BFC2" stroke={t.ink} strokeWidth="3" strokeLinejoin="round" />
+              <circle cx="66" cy="14" r="5.5" fill="#F7F1DA" stroke={t.ink} strokeWidth="3" />
+              <rect x="14" y="24" width="104" height="30" rx="8"
+                    fill="#A9B0B4" stroke={t.ink} strokeWidth="3" />
+              <rect x="26" y="31" width="80" height="4" rx="2" fill="#D6DBDD" />
+            </svg>
+
+            <div className={`relative rounded-[22px] border-[3px] p-4 pt-9 shadow-[0_14px_30px_-14px_rgba(43,33,24,.5)] ${t.board}`}
+                 style={{ borderColor: t.ink }}>
+              <div className={`pointer-events-none absolute inset-x-[3px] bottom-[3px] h-3 rounded-b-[19px] ${t.boardShade}`} />
+
+              <div className={`relative overflow-hidden rounded-[10px] border-[3px] ${t.paper}`} style={{ borderColor: t.ink }}>
+
+            <div className="px-5 pt-6 pb-4 sm:px-8 sm:pt-7" style={{ borderBottom: `2px solid ${t.paperRule}` }}>
+              <div className="flex items-baseline justify-between gap-3">
+                <div className={`font-mono text-[10px] font-bold uppercase tracking-[0.25em] ${t.paperInkSoft}`}>Patient Presentation</div>
+                <div className={`font-mono text-[10px] ${t.paperInkSoft}`}>
+                  {guessResults.length} / {daily?.hintCount ?? 5}
+                </div>
               </div>
-              <div className={`font-mono text-sm px-3 py-1 rounded-full bg-black/20 ${t.boxDarkText}`}>
-                Attempt {guessResults.length}/{daily?.hintCount ?? 5}
-              </div>
+
+              {/* Demographics. Diagnose days only — a wellness day teaches a
+                  concept, so there is no patient and this doesn't render. */}
+              {daily?.patient && (
+                <>
+                  <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+                    {([
+                      ['Patient', daily.patient.listed],
+                      ['Age / Sex', `${daily.patient.ageLabel} · ${daily.patient.sex}`],
+                      ['Height', daily.patient.heightImperial],
+                      ['Weight', `${daily.patient.weightLb} lb`],
+                    ] as const).map(([label, value]) => (
+                      <div key={label}>
+                        <div className={`font-mono text-[9px] uppercase tracking-wider ${t.paperInkSoft}`}>{label}</div>
+                        <div className={`text-[15px] font-semibold ${t.paperInk}`}>{value}</div>
+                      </div>
+                    ))}
+                  </div>
+                  {daily.patient.note && (
+                    <p className={`mt-3 text-[13px] italic ${t.paperInkSoft}`}>{daily.patient.note}</p>
+                  )}
+                </>
+              )}
             </div>
 
-            <div className="p-5 sm:p-8 md:p-10">
-              
-              <div className="space-y-4 mb-10">
-                <h3 className={`text-sm font-bold uppercase tracking-widest ${t.boxDarkAccent}`}>Chart Notes:</h3>
-                <ul className="space-y-4 bg-black/20 p-6 rounded-2xl border border-black/10">
+            <div className="p-5 sm:p-8">
+
+              <div className="mb-8">
+                <h3 className={`mb-1 font-mono text-[10px] font-bold uppercase tracking-[0.25em] ${t.paperInkSoft}`}>Chart Notes</h3>
+                <ul>
                   {daily?.symptoms?.map((symp, i) => (
-                    <li key={i} className="flex items-start gap-4 text-lg text-white/90 font-light leading-relaxed">
-                      <span className={`font-black mt-1 ${t.boxDarkAccent}`}>{i + 1}.</span> {symp}
+                    <li key={i} className={`flex items-start gap-4 py-3 text-[16px] leading-relaxed last:border-0 ${t.paperInk}`}
+                        style={{ borderBottom: `1px solid ${t.paperRule}` }}>
+                      <span className={`mt-1 font-mono text-xs ${t.paperInkSoft}`}>{String(i + 1).padStart(2, '0')}</span>
+                      <span>{symp}</span>
                     </li>
                   )) || (
-                    <li className="text-white/50 italic">
+                    <li className={`py-3 italic ${t.paperInkSoft}`}>
                       {dailyLoading
                         ? 'Loading today’s case file…'
                         : notAuthored
@@ -455,10 +537,10 @@ export default function Home() {
               {guessResults.length > 0 && (
                 <div className="space-y-3 mb-8">
                   {guessResults.map((result, i) => (
-                    <div key={i} className={`h-14 w-full rounded-2xl flex items-center gap-3 px-6 font-bold text-lg transition-all duration-500 ${
+                    <div key={i} className={`h-14 w-full rounded-lg flex items-center gap-3 px-5 font-bold text-lg transition-all duration-500 ${
                       result.correct
-                        ? 'bg-emerald-500/20 border-2 border-emerald-400 text-emerald-300 shadow-lg'
-                        : 'bg-red-950/30 border-2 border-red-900/50 text-red-400/80'
+                        ? 'bg-emerald-700/10 border-2 border-emerald-700/60 text-emerald-900'
+                        : 'bg-[#B4553F]/[.07] border-2 border-[#B4553F]/40 text-[#8E4432] line-through decoration-[#8E4432]/40'
                     }`}>
                       <span>{result.correct ? '✓' : '✗'}</span>
                       {result.guess}
@@ -468,16 +550,16 @@ export default function Home() {
               )}
 
               {phase === 'guessing' && daily?.name && !notAuthored && (
-                <p className={`mb-3 text-sm font-semibold ${t.boxDarkText}`}>
+                <p className={`mb-3 text-sm font-semibold ${t.paperInkSoft}`}>
                   {(daily?.hintCount ?? 5) - guessResults.length} attempt{(daily?.hintCount ?? 5) - guessResults.length === 1 ? '' : 's'} left — start typing to search the database.
                 </p>
               )}
 
               {phase === 'guessing' ? (
                 (notAuthored || !daily?.name) ? (
-                <div className={`rounded-2xl p-6 text-center ${t.boxDark}`}>
-                  <p className="font-bold text-white">No case is scheduled for today yet.</p>
-                  <p className={`text-sm mt-1 ${t.boxDarkText}`}>Check back soon — or explore the rest of the clinic.</p>
+                <div className="rounded-lg p-6 text-center" style={{ border: `2px solid ${t.paperRule}` }}>
+                  <p className={`font-bold ${t.paperInk}`}>No case is scheduled for today yet.</p>
+                  <p className={`text-sm mt-1 ${t.paperInkSoft}`}>Check back soon — or explore the rest of the clinic.</p>
                   <button onClick={() => setScreen('hub')} className="mt-4 rounded-full px-6 py-2.5 font-bold text-[#20302A]" style={{ backgroundColor: '#D4AF37' }}>
                     Go to the Waiting Room →
                   </button>
@@ -490,16 +572,18 @@ export default function Home() {
                     onChange={(e) => setSearchInput(e.target.value)}
                     aria-label={isWellness ? "Search for today's health concept" : "Search for today's diagnosis"}
                     placeholder={isWellness ? 'Search database for the concept...' : 'Search database for diagnosis...'}
-                    className="w-full bg-black/20 border-2 border-black/30 rounded-2xl px-6 py-5 text-white placeholder-white/40 focus:border-[#D4AF37] transition-all text-lg font-medium shadow-inner"
+                    className={`w-full rounded-lg border-2 px-5 py-3.5 text-[16px] font-medium transition-all focus:outline-none ${t.paperField} ${t.paperInk} ${t.paperPlaceholder}`}
+                    style={{ borderColor: t.ink }}
                   />
                   
                   {filteredDiseases.length > 0 && (
-                    <div className={`absolute bottom-full left-0 w-full mb-2 max-h-56 overflow-y-auto border border-black/30 rounded-2xl shadow-2xl z-50 ${t.boxDark}`}>
+                    <div className={`absolute bottom-full left-0 w-full mb-2 max-h-56 overflow-y-auto border-2 rounded-lg shadow-xl z-50 ${t.paper}`} style={{ borderColor: t.ink }}>
                       {filteredDiseases.map(d => (
                         <button
                           key={d}
                           onClick={() => handleGuess(d)}
-                          className="w-full text-left px-6 py-4 text-white/90 hover:bg-white/20 font-bold transition-colors border-b border-black/20 last:border-0"
+                          className={`w-full text-left px-5 py-3 font-bold transition-colors last:border-0 hover:bg-black/[.04] ${t.paperInk}`}
+                          style={{ borderBottom: `1px solid ${t.paperRule}` }}
                         >
                           {d}
                         </button>
@@ -510,11 +594,11 @@ export default function Home() {
                 )
               ) : (
 
-                <div className="text-center p-8 bg-black/20 rounded-2xl border border-black/10 shadow-inner" role="status" aria-live="polite">
-                  <h3 className="text-2xl font-black text-white mb-3">
+                <div className="text-center p-8 rounded-lg" style={{ border: `2px solid ${t.paperRule}` }} role="status" aria-live="polite">
+                  <h3 className={`text-2xl font-black mb-3 ${t.paperInk}`}>
                     {solved ? (isWellness ? 'Got it.' : 'Diagnosis Confirmed.') : isWellness ? 'Concept Revealed.' : 'Patient File Closed.'}
                   </h3>
-                  <p className={`mb-6 ${t.boxDarkText}`}>
+                  <p className={`mb-6 ${t.paperInkSoft}`}>
                     {solved
                       ? isWellness
                         ? 'Nicely done. Complete the report to lock in your points.'
@@ -524,13 +608,13 @@ export default function Home() {
 
                   {solved && (
                     <div className="mb-6 flex flex-col items-center gap-1">
-                      <div className="inline-flex items-center gap-2 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 px-6 py-3">
-                        <span className="text-3xl font-black text-emerald-300">+{pointsEarned}</span>
-                        <span className="text-sm font-bold uppercase tracking-widest text-emerald-300/80">
+                      <div className="inline-flex items-center gap-2 rounded-lg bg-emerald-700/10 border border-emerald-700/40 px-6 py-3">
+                        <span className="text-3xl font-black text-emerald-900">+{pointsEarned}</span>
+                        <span className="text-sm font-bold uppercase tracking-widest text-emerald-900/70">
                           Point{pointsEarned === 1 ? '' : 's'} Today
                         </span>
                       </div>
-                      <p className={`text-xs italic ${t.boxDarkText}`}>
+                      <p className={`text-xs italic ${t.paperInkSoft}`}>
                         {isAccount
                           ? 'Banked to your lifetime Diagnostic Points.'
                           : 'Sign up to bank your points and build a streak.'}
@@ -570,7 +654,7 @@ export default function Home() {
                   <div className="mt-4">
                     <button
                       onClick={() => setScreen('hub')}
-                      className={`text-sm font-bold underline underline-offset-4 ${t.boxDarkAccent} hover:opacity-80`}
+                      className={`text-sm font-bold underline underline-offset-4 ${t.paperInkSoft} hover:opacity-80`}
                     >
                       Proceed to the Waiting Room →
                     </button>
@@ -578,6 +662,8 @@ export default function Home() {
                 </div>
               )}
 
+            </div>
+              </div>
             </div>
           </div>
         </div>

@@ -2,7 +2,26 @@ import { useState, useEffect } from 'react';
 import { loadForDate } from '../data/content';
 import { resolveDay, archiveNotice } from '../data/resolveDay';
 import { todayISO, categoryForDate } from '../data/schedule';
-import type { DayMode, Category } from '../data/types';
+import { chartHeader, type ChartHeader } from '../data/patientChart';
+import type { DayMode, Category, PatientChart } from '../data/types';
+
+/**
+ * One searchable answer. There is exactly ONE entry per day, so the dropdown
+ * shows one row per possible diagnosis rather than one row per spelling.
+ */
+export interface PoolEntry {
+  /** What the player sees. Always the day's title, in its proper casing. */
+  name: string;
+  /**
+   * Everything that should MATCH this entry — the title plus every accepted
+   * alternate, lower-cased and deduped. Synonyms make an answer findable
+   * ("cryptorchidism" finds "Undescended Testicle") without each spelling
+   * claiming a row of its own, which is what made the list unreadable:
+   * typing "u" offered "undescended testicle", "undescended testicles" and
+   * "undescended testis" as three separate options for one answer.
+   */
+  terms: string[];
+}
 
 export interface DailyResult {
   /**
@@ -27,10 +46,13 @@ export interface DailyResult {
   gameType: DayMode;
   category: Category;
   hintCount: number;
-  pool: string[];
+  pool: PoolEntry[];
   themeName: string;
   themeEmoji: string;
   hasContent: boolean;
+  /** The chart header for this case. Absent on wellness days, which teach a
+   *  concept rather than presenting a patient. */
+  patient?: ChartHeader;
   /** "Did You Know?" fact for the report card, if authored for this day. */
   trivia?: string;
   narrative?: string;
@@ -104,19 +126,44 @@ export function useDaily(): DailyState {
       const trivia = (await loadForDate<string>('trivia', sourceIso)) ?? undefined;
       if (cancelled) return;
 
+      // The chart header. Keyed off the SOURCE date like everything else, so an
+      // archive case brings its own patient and keeps the same one on revisits.
+      // Wellness days have no entry, and the header simply doesn't render.
+      const authoredPatient = await loadForDate<PatientChart>('patients', sourceIso);
+      if (cancelled) return;
+      const patient = authoredPatient ? chartHeader(sourceIso, authoredPatient) : undefined;
+
       const category = categoryForDate(displayIso);
       // Both formats run the 5-clue / 5-attempt guessing game: diagnose days
       // guess the ailment, wellness days guess the health concept.
       const hintCount = 5;
       // Search pool = every same-mode day's title plus its accepted alternates,
       // so common names (e.g. "black eye") are findable, not just clinical titles.
-      const pool = Array.from(
-        new Set(
-          Object.values(month.days)
-            .filter((d) => d.mode === entry.mode)
-            .flatMap((d) => [d.title, ...(d.accepts ?? [])]),
-        ),
-      ).sort();
+      //
+      // ONE entry per day, not one per spelling. The alternates live in
+      // `terms`, where they make an answer findable, instead of each becoming
+      // its own row in the dropdown.
+      //
+      // The previous shape was a flat string[] of every title AND every
+      // alternate, deduped with a plain Set. Two things went wrong with it.
+      // An alternate that was just the title in lower case survived the Set
+      // (the strings differ by case), so the list showed the same answer twice
+      // — "Horseshoe Kidney" above "horseshoe kidney", in 34 places across the
+      // authored months, 20 of them in January. And genuine synonyms stacked
+      // up, so one letter could offer "undescended testicle", "undescended
+      // testicles" and "undescended testis" as three options for one answer.
+      //
+      // Doing this here rather than tidying the data means a future month
+      // can't reintroduce either problem by how it writes `accepts`.
+      const sameMode = Object.values(month.days).filter((d) => d.mode === entry.mode);
+      const pool: PoolEntry[] = sameMode
+        .map((d) => ({
+          name: d.title,
+          terms: Array.from(
+            new Set([d.title, ...(d.accepts ?? [])].map((s) => s.trim().toLowerCase())),
+          ),
+        }))
+        .sort((a, b) => a.name.localeCompare(b.name));
       const hasContent = !!(entry.narrative && entry.blanks.length && entry.wordBank.length);
 
       const base = {
@@ -124,6 +171,7 @@ export function useDaily(): DailyState {
         displayIso,
         isArchive: res.kind === 'archive',
         archiveNote: archiveNotice(res) ?? undefined,
+        patient,
         name: entry.title,
         accepts: entry.accepts ?? [],
         gameType: entry.mode,
