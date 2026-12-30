@@ -151,9 +151,26 @@ export const january2027Trivia: Record<string, string> = {
     "In 1885 Louis Pasteur treated a nine-year-old boy named Joseph Meister who had been badly bitten by a rabid dog. Pasteur was not a physician and the treatment had never been tried in a person. The boy lived, and years later worked at the institute that Pasteur's fame built.",
 
   // Wed · Hydrocephalus
-  // VERIFY: John Holter, the Spitz-Holter valve, and his son Casey
+  // VERIFIED + CORRECTED 2026-12-30 — the old closing line was wrong.
+  // It read: "His son's name was on the condition he could not fix; the valve
+  // carries his." Nothing is named after Casey Holter except a memorial prize,
+  // and the sentence also implied the valve failed him. What actually happened:
+  //   - Charles Case "Casey" Holter, b. 7 Nov 1955, severe spina bifida, then
+  //     hydrocephalus as an infant. John W. Holter (1916-2003) was a toolmaker
+  //     at the Yale and Towne Lock Company — "toolmaker", not "engineer".
+  //   - He built the valve in weeks. It was first implanted successfully in
+  //     ANOTHER child; Casey was too weak at the time. Casey received it in
+  //     March 1956 and it DID successfully treat his hydrocephalus.
+  //   - Casey never recovered from brain damage caused by the earlier failed
+  //     operations and died at five, during a seizure.
+  //   - John Holter inaugurated the Casey Holter Lecture and Essay prizes in
+  //     his son's memory in 1965 (SRHSB).
+  // Sources differ on whether Casey's hydrocephalus was MMC-associated or
+  // followed neonatal meningitis, so the text says only that he developed it
+  // as a baby. Keep that hedge. "Endowed a lecture prize" is deliberately not
+  // "still awarded" — same no-expiry rule as the C. elegans entry.
   "2027-01-27":
-    "The valve that made shunts reliable was designed by an engineer rather than a doctor. John Holter's son was born with spina bifida and hydrocephalus in the 1950s, the available valves didn't work, and so he built a better one. His son's name was on the condition he could not fix; the valve carries his.",
+    "The valve that made shunts reliable was designed by a toolmaker, not a doctor. John Holter's son Casey was born with spina bifida in 1955 and developed hydrocephalus as a baby; the valves of the day kept failing, so Holter built a better one in his own workshop within weeks. It worked — but Casey had already been injured by the earlier attempts, and died at five. His father endowed a lecture prize in his name.",
 
   // Thu · Guillain-Barré Syndrome
   // VERIFY: Strohl as the dropped third author on the 1916 paper
@@ -172,10 +189,17 @@ export const january2027Trivia: Record<string, string> = {
     "A long-running study followed hundreds of nuns who agreed to donate their brains. Some of them had, at autopsy, the full physical signature of Alzheimer's disease — plaques and tangles throughout — and had shown no symptoms whatsoever in life. That gap is the clearest evidence there is that the pathology and the illness are not the same thing.",
 
   // Sun · Mapping the Brain
-  // VERIFY: C. elegans connectome completed 1986; 302 neurons; still not fully
-  // understood
+  // VERIFIED 2026-12-30 — facts stand; one phrase changed for drift.
+  //   - White et al., "The structure of the nervous system of the nematode
+  //     Caenorhabditis elegans", Phil Trans R Soc Lond B, 1986. 302 neurons is
+  //     the HERMAPHRODITE count (the male has 385). 302 is the standard figure
+  //     and is fine unqualified here, but don't restate it as "the worm has".
+  //   - "Forty years later" became "Decades on". The original was written
+  //     against 2026 and would have quietly gone stale every year the app kept
+  //     running — the same failure mode the brain-computer interface entry
+  //     avoids by naming no participant count. Prefer phrasings with no expiry.
   "2027-01-31":
-    "The first complete wiring diagram of a nervous system was finished in 1986. The animal was a roundworm about a millimetre long with exactly 302 nerve cells, and the work took over a decade. Forty years later we still cannot fully explain how those 302 cells produce the behaviour they do.",
+    "The first complete wiring diagram of a nervous system was finished in 1986. The animal was a roundworm about a millimetre long with exactly 302 nerve cells, and the work took over a decade. Decades on, we still cannot fully explain how those 302 cells produce the behaviour they do.",
 };
 
 export default january2027Trivia;

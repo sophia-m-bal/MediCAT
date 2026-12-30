@@ -40,9 +40,25 @@ export const september2026Trivia: Record<string, string> = {
     "Nobody can find a solid scientific source for \"eight glasses a day.\" The trail usually leads to a 1945 recommendation that did suggest a similar volume — and then added, in a line that never got quoted, that most of it is already present in the food you eat.",
 
   // Sun · Dialysis
-  // VERIFY: Kolff's 1943 machine and its improvised components
+  // VERIFIED + CORRECTED 2026-12-30 — the count was off by one.
+  // Was: "first seventeen patients died. The eighteenth lived." Wrong under
+  // every published version. Sources genuinely disagree, so here is the spread:
+  //   - MAJORITY, and the best-sourced: 16 died, patient 17 survived — Sofia
+  //     Schafstadt, 67, acute renal failure from sepsis (cholecystitis),
+  //     recovered 18 Sept 1945. See the Kolff biography in Artif Organs
+  //     (PMC8518394) and Vanholder's history of dialysis, both of which name
+  //     her explicitly as the seventeenth patient.
+  //   - MINORITY: "first 15 died, the 16th lived" (historyofnephrology.org;
+  //     Wikipedia says 15 attempted, all died).
+  //   - One account has it that one of the first 16 did survive, but for
+  //     reasons unrelated to dialysis — which is probably where the off-by-one
+  //     in the secondary sources comes from.
+  // Text now follows the majority and names her age rather than her name, so
+  // it stays true under either count of who "counts" as a survivor.
+  // Improvised parts: sausage casing, tin cans (some sources say orange juice
+  // cans), washing-machine parts. All attested. Fine as written.
   "2026-09-06":
-    "The first working dialysis machine was built in the occupied Netherlands during the Second World War, out of whatever a doctor could get hold of: sausage casing for the membrane, tin cans, and parts from a washing machine. Willem Kolff's first seventeen patients died. The eighteenth lived.",
+    "The first working dialysis machine was built in the occupied Netherlands during the Second World War, out of whatever a doctor could get hold of: sausage casing for the membrane, tin cans, and parts from a washing machine. Willem Kolff's first sixteen patients died. The seventeenth, a woman of sixty-seven, lived.",
 
   // Mon · Chronic Kidney Disease
   // VERIFY: daily filtration volume and reabsorption fraction
@@ -157,9 +173,21 @@ export const september2026Trivia: Record<string, string> = {
     "The epididymis is a single tube, coiled so tightly it sits in a space a few centimetres long. Uncoiled, it would run for several metres. Sperm spend weeks travelling that route, and only become able to swim along the way.",
 
   // Wed · Wilms' Tumour
-  // VERIFY: survival improvement from surgery-alone era to present
+  // VERIFIED + CORRECTED 2026-12-30 — "a quarter" understated it.
+  //   - Surgery-alone era: the figure carried through the literature is ~30%
+  //     overall survival in the 1930s (Nature Clin Pract Urol, "Management of
+  //     Wilms tumor: current standard of care"; The Oncologist 2005). Ladd
+  //     specifically reached 32% with surgery alone by 1940. One foundation
+  //     source says "below 20%" for the early 1900s, which is the low end of
+  //     the spread — "roughly a third" sits correctly against the mainstream
+  //     figure without being falsely precise.
+  //   - Present day: ~90% overall survival (>85% in most sources). The text
+  //     says "the great majority", which is right and needs no number.
+  //   - Staging posts if ever needed: surgery + radiotherapy 47% (1950),
+  //     + dactinomycin 80% (1966). Do not add these to the entry; it is at
+  //     house length already.
   "2026-09-30":
-    "Wilms' tumour is one of the clearest wins in cancer medicine. With surgery alone, roughly a quarter of children survived. With combined treatment refined across decades of international trials, the great majority now do — the same disease, transformed by cooperation rather than by any single discovery.",
+    "Wilms' tumour is one of the clearest wins in cancer medicine. With surgery alone, roughly a third of children survived. With combined treatment refined across decades of international trials, the great majority now do — the same disease, transformed by cooperation rather than by any single discovery.",
 };
 
 export default september2026Trivia;

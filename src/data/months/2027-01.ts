@@ -143,8 +143,22 @@ export const january2027: MonthData = {
         "The neck is stiff enough that lowering the chin to the chest is impossible",
         "The protective layers wrapped around the brain and cord are inflamed — and the bacterial form can go from mild to critical within hours",
       ],
-      // VERIFY: non-blanching rash and the tumbler test; speed of deterioration;
-      // vaccine coverage for meningococcal groups
+      // VERIFIED 2026-12-30 — no content change needed, and the critical
+      // safety framing is already correct.
+      //   - The glass/tumbler test: the text calls a non-blanching rash "a late
+      //     and serious sign" whose absence "proves nothing". That is the whole
+      //     point. The common public-health failure is treating a negative
+      //     glass test as reassurance. NEVER soften this clause, never move the
+      //     rash earlier in the picture, and never present the test as a
+      //     rule-out. If the blank word "nothing" is ever changed, this entry
+      //     has to be re-reviewed from scratch.
+      //   - Viral more common and usually self-limiting, bacterial far less
+      //     common and a medical emergency with deterioration over hours: both
+      //     stand. No case-fatality or incidence figure is claimed — keep it so.
+      //   - "Several of the bacteria responsible are now covered by routine
+      //     vaccination" is deliberately generic (Hib, pneumococcal,
+      //     meningococcal). Schedules differ by country and change; do not name
+      //     specific groups, ages or schedules here.
       narrative:
         "Meningitis is inflammation of the [BLANK] — the protective membranes wrapping the brain and spinal cord. Viral forms are more common and usually settle on their own; bacterial forms are far less common and are a medical [BLANK], because deterioration can be measured in hours rather than days. The combination of headache, fever, stiff neck and dislike of bright [BLANK] is the classic picture, though not everyone shows all of it. A rash that does not fade when a glass is pressed against it is a late and serious sign — its absence proves [BLANK]. Several of the bacteria responsible are now covered by routine [BLANK].",
       blanks: ["meninges", "emergency", "light", "nothing", "vaccination"],
@@ -205,8 +219,18 @@ export const january2027: MonthData = {
         "Bright screens and noisy rooms are unbearable today",
         "The scan was completely normal — because the injury is to how the brain is working, not to its structure",
       ],
-      // VERIFY: proportion without loss of consciousness; current return-to-play
-      // staging; second impact syndrome rarity
+      // VERIFIED 2026-12-30 — no content change needed.
+      //   - "Most people do not lose consciousness": deliberately unquantified.
+      //     Loss of consciousness occurs in a minority of concussions; the text
+      //     claims only "most", which is safe. Do not add a percentage.
+      //   - Staged return and "short rest rather than complete inactivity"
+      //     match the 6th International Consensus (Amsterdam 2022, BJSM 2023),
+      //     which moved care away from strict rest toward early light activity.
+      //   - "Returning to contact sport before symptoms resolve" is correct:
+      //     the early non-contact steps are symptom-limited, but full-contact
+      //     practice and return to sport require symptom resolution.
+      //     See the 2027-01-16 entry for the full six-step strategy.
+      //   - Second impact syndrome: rarity is not claimed here. Leave it that way.
       narrative:
         "A concussion is a brain injury caused by a blow or jolt that makes the brain move rapidly inside the skull. The damage is [BLANK] rather than structural, which is why a CT scan is typically [BLANK] and is not what makes the diagnosis. Most people do not lose [BLANK] at all, and the absence of it means nothing. Symptoms include headache, fogginess, sensitivity to light and noise, and disrupted sleep. Recovery is helped by a short rest followed by a gradual, staged return to activity rather than complete [BLANK] — and returning to contact sport before symptoms resolve is the specific thing to [BLANK].",
       blanks: ["functional", "normal", "consciousness", "inactivity", "avoid"],
@@ -352,8 +376,21 @@ export const january2027: MonthData = {
         "They feel entirely well today and would rather not make a fuss",
         "Everything went back to normal — which is exactly why this is urgent rather than reassuring",
       ],
-      // VERIFY: early recurrence risk after TIA; current definition (tissue-based
-      // vs time-based); urgency window for assessment
+      // VERIFIED 2026-12-30 — no content change needed.
+      //   - Definition: the modern definition is tissue-based (transient
+      //     neurological dysfunction WITHOUT infarction), not the old
+      //     "resolves within 24 hours" time rule. The narrative sidesteps this
+      //     entirely — "resolve completely, usually within an hour" is an
+      //     epidemiological observation, not a definitional threshold, and most
+      //     TIAs do resolve within the hour. Do NOT add a 24-hour figure; that
+      //     would reintroduce the superseded definition.
+      //   - Early recurrence: "the risk is highest in the days immediately
+      //     afterwards" is correct and deliberately unquantified. Published
+      //     early-risk percentages vary widely with cohort and with whether
+      //     urgent treatment was given, so a single number would be misleading.
+      //   - The clinical message — urgent assessment despite feeling well — is
+      //     the point of the entry and is correct. Keep "the most dangerous
+      //     possible response" framing for the wait-and-see instinct.
       narrative:
         "A transient ischaemic attack produces stroke symptoms that resolve [BLANK], usually within an hour, because the blockage clears before lasting damage is done. The symptoms are identical to a stroke while they last. What makes it matter is what comes next: a TIA is a [BLANK] that a stroke may follow, and the risk is highest in the days immediately [BLANK]. That makes urgent assessment the whole point, even though the person feels completely [BLANK] by the time they are seen. The instinct to wait and see is understandable and is the most dangerous possible [BLANK].",
       blanks: ["completely", "warning", "afterwards", "well", "response"],
@@ -369,16 +406,25 @@ export const january2027: MonthData = {
       symptoms: [
         "Most concussions involve no loss of consciousness at all",
         "Helmets reduce skull fractures far more than they reduce concussion",
-        "Returning too early is the thing that causes lasting harm",
+        "Lying in a dark room until you feel perfect is no longer the advice",
         "Return happens in stages, not in one jump",
-        "If symptoms come back at any stage, you drop back a stage",
+        "A mild flare that settles within an hour is allowed under current guidance",
       ],
-      // VERIFY: current consensus return-to-play staging and the symptom-free
-      // requirement; helmet evidence for rotational injury
+      // VERIFIED 2026-12-30 — 6th International Consensus Statement on
+      // Concussion in Sport (Amsterdam, Oct 2022; Br J Sports Med, June 2023,
+      // doi:10.1136/bjsports-2023-106898).
+      //   - Return-to-sport strategy is SIX steps, each a minimum of 24 hours.
+      //   - Progression is "symptom limited", NOT symptom-free: an increase of
+      //     no more than 2 points on a 0-10 scale, resolving within an hour, is
+      //     permitted in the early non-contact steps.
+      //   - Light activity is encouraged within 24-48h rather than strict rest.
+      // The previous wording required each stage to pass "without symptoms
+      // returning", which is the superseded symptom-free model. Do not restore
+      // it, and do not reduce the strategy to four stages.
       narrative:
-        "Helmets are very good at preventing skull fractures and bleeding, and much less effective against concussion, because a helmet cannot stop the brain [BLANK] inside the skull. That is why wearing a helmet is not the same as being protected from a [BLANK] injury. Recovery follows a staged return — light activity, then sport-specific exercise, then training, then competition — with each stage requiring the previous one to pass without symptoms [BLANK]. If symptoms return at any stage, the person drops [BLANK] a stage rather than pushing through. The reason for all this caution is that a second impact before the first has healed carries a disproportionate [BLANK].",
-      blanks: ["moving", "brain", "returning", "back", "risk"],
-      wordBank: ["moving", "brain", "returning", "back", "risk", "cooling", "skin", "forward"],
+        "Helmets are very good at preventing skull fractures and bleeding, and much less effective against concussion, because a helmet cannot stop the brain [BLANK] inside the skull. That is why wearing a helmet is not the same as being protected from a [BLANK] injury. The advice has changed: rather than lying in a dark room until every symptom has gone, gentle activity is encouraged within a day or two, and the return to sport runs through six steps — everyday activity, light aerobic exercise, sport-specific work, non-contact drills, full-contact practice, then competition. Progression is symptom-[BLANK] rather than symptom-free, so a mild flare that settles within the hour is acceptable, while anything more means stepping [BLANK] a level. The reason for the caution is that a second impact before the first has healed carries a disproportionate [BLANK].",
+      blanks: ["moving", "brain", "limited", "back", "risk"],
+      wordBank: ["moving", "brain", "limited", "back", "risk", "cooling", "skin", "forward"],
     },
 
     // ── Sun Jan 17 · Research ────────────────────────────────────────────────
@@ -394,8 +440,15 @@ export const january2027: MonthData = {
         "Some systems sit on the surface; others go into the tissue",
         "The hardest problem isn't reading the signal — it's reading it for years",
       ],
-      // VERIFY: current clinical trial status and participant numbers — this
-      // field moves quickly and the details WILL be out of date. Recheck.
+      // VERIFIED 2026-12-30 — safe BY CONSTRUCTION, not by being current.
+      // The entry names no company, device, trial, date or participant count,
+      // so there is nothing here that can go stale. The substantive claims are
+      // durable ones: surface electrodes trade signal quality for lower risk,
+      // penetrating electrodes read individual cells, and chronic signal
+      // degradation from the tissue response around implants is the central
+      // engineering problem. Those remain true regardless of who is ahead.
+      // KEEP IT THAT WAY. Do not add participant numbers or trial names to
+      // "freshen" it — that is precisely what would make it wrong later.
       narrative:
         "A brain-computer interface records the electrical activity produced when someone [BLANK] a movement, and translates that pattern into a command for a computer or a robotic limb. Nothing has to move for it to work, which is why it is being developed for people with paralysis. Systems that sit on the [BLANK] of the brain are safer but pick up a blurrier signal; electrodes placed into the tissue read individual cells far more precisely and carry more [BLANK]. The hardest engineering problem has turned out not to be decoding the signal but maintaining it: scar tissue gradually forms around implanted electrodes and the signal [BLANK] over time. Progress is therefore measured in carefully followed individual [BLANK] rather than in products.",
       blanks: ["intends", "surface", "risk", "degrades", "participants"],
@@ -499,10 +552,25 @@ export const january2027: MonthData = {
         "There is a clear line on the body above which sensation is normal",
         "The cable carrying every signal between brain and body has been damaged at one point — and everything below that point is cut off",
       ],
-      // VERIFY: complete vs incomplete proportions; the immobilisation guidance;
-      // early steroid controversy — do not state a treatment protocol
+      // VERIFIED 2026-12-30 — immobilisation claim corrected.
+      // The old wording said careless movement "can turn an incomplete injury
+      // into a complete one" as settled fact. That is the 1940s rationale for
+      // immobilisation, not an evidence-backed mechanism:
+      //   - NAEMSP Prehospital Trauma Compendium (Prehosp Emerg Care, 2025,
+      //     doi:10.1080/10903127.2025.2541258): no published data support
+      //     immobilisation or spinal motion restriction as standard of care.
+      //   - Cochrane and the AANS both report insufficient/no compelling
+      //     evidence; reviews find no new cord injuries from normal handling.
+      //   - Secondary cord injury is now modelled as vascular and inflammatory
+      //     (ischaemia, oedema, excitotoxicity) starting within minutes.
+      //   - Practice has moved from rigid immobilisation to selective spinal
+      //     motion restriction; ATLS 2018 de-emphasised routine immobilisation.
+      // The lay first-aid advice (call for help, don't move them unnecessarily)
+      // is unchanged and still correct — it is the stated CAUSE that was wrong.
+      // Do not swing the other way and imply movement is harmless.
+      // Still no treatment protocol, and no steroid guidance.
       narrative:
-        "The spinal cord carries every signal between the brain and the body, so damage to it affects everything [BLANK] the level of injury while leaving everything above it intact — which is why a clear sensory line on the body is so characteristic. An injury high in the neck can affect all four limbs and breathing; lower down, the arms are [BLANK]. Injuries are described as complete or incomplete depending on whether any function survives across the damaged segment, and incomplete injuries carry a better [BLANK]. First aid consists of not moving the person and calling for help, because careless movement can turn an incomplete injury into a [BLANK] one. Unlike nerves elsewhere in the body, the cord does not meaningfully [BLANK] itself.",
+        "The spinal cord carries every signal between the brain and the body, so damage to it affects everything [BLANK] the level of injury while leaving everything above it intact — which is why a clear sensory line on the body is so characteristic. An injury high in the neck can affect all four limbs and breathing; lower down, the arms are [BLANK]. Injuries are described as complete or incomplete depending on whether any function survives across the damaged segment, and incomplete injuries carry a better [BLANK]. First aid is to call for help and avoid moving the person more than necessary. That caution is long-standing, though the evidence that handling alone turns an incomplete injury into a [BLANK] one is thinner than the tradition suggests — most of the further damage comes from swelling and interrupted blood supply in the first minutes and hours. Unlike nerves elsewhere in the body, the cord does not meaningfully [BLANK] itself.",
       blanks: ["below", "spared", "outlook", "complete", "repair"],
       wordBank: ["below", "spared", "outlook", "complete", "repair", "above", "affected", "partial"],
     },
@@ -692,8 +760,20 @@ export const january2027: MonthData = {
         "A single cubic millimetre of human cortex is petabytes of data",
         "Knowing the wiring is not the same as understanding it",
       ],
-      // VERIFY: Drosophila connectome publication details and the human cortex
-      // data-volume figure. Fast-moving field — recheck before shipping.
+      // VERIFIED 2026-12-30 — both checkable claims hold.
+      //   - Fly connectome: FlyWire Consortium, "Neuronal wiring diagram of an
+      //     adult brain", Nature 2024 Oct 2; 634(8032):124-138,
+      //     doi:10.1038/s41586-024-07558-y. 139,255 neurons, 54.5 million
+      //     synapses, adult female D. melanogaster, released as a nine-paper
+      //     package. Largest and most complex connectome to date.
+      //   - "A cubic millimetre of human cortex is petabytes": H01 dataset,
+      //     Shapson-Coe et al., "A petavoxel fragment of human cerebral cortex
+      //     reconstructed at nanoscale resolution", Science 2024 May 10;
+      //     384(6696):eadk4858, doi:10.1126/science.adk4858 — 1 mm^3 of human
+      //     temporal cortex imaged as ~1.4 petabytes, ~57,000 cells,
+      //     ~150 million synapses.
+      // The narrative states no date or byte figure and should stay that way;
+      // the clue's "petabytes" is correct and need not be made precise.
       narrative:
         "A connectome is a complete map of the connections between [BLANK] in a nervous system. Complete ones have been published for small animals, including the fruit fly, by slicing tissue into extraordinarily thin sections and reconstructing it. Scaling that to a human brain is a problem of [BLANK] rather than principle: even a cubic millimetre of human cortex generates an enormous volume of data. Functional imaging takes a different approach, inferring activity indirectly from changes in blood [BLANK] — which shows which regions are busy but cannot read [BLANK], a limit worth remembering whenever a headline suggests otherwise. The deeper caution is that having the wiring diagram is not the same as [BLANK] it.",
       blanks: ["neurons", "scale", "flow", "thoughts", "understanding"],

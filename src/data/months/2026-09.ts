@@ -437,6 +437,19 @@ export const september2026: MonthData = {
       // survival to date ~271 days. >90,000 on the US kidney waiting list.
       // Earlier draft said progress was "individual cases rather than programmes" —
       // that was true pre-2025 and is now wrong. FIELD STILL MOVING: recheck.
+      //
+      // RECHECKED 2026-12-30 — still accurate, no content change.
+      //   - Waiting list: OPTN data via organdonor.gov, 30 Jul 2026 — 95,492
+      //     waiting for a kidney (plus 2,353 kidney/pancreas), ~109,800 on the
+      //     national list overall. The narrative's "over 90,000" therefore
+      //     still holds with room to spare. KEEP the "over 90,000" phrasing:
+      //     it is deliberately a floor, not a point estimate, so it survives
+      //     the list drifting up or down. Do not replace it with 95,492.
+      //   - 271 days: that is Tim Andrews, 66, who lived 271 days with a
+      //     gene-edited pig kidney and then received a human kidney in
+      //     Jan 2026. So the figure is now the length of a completed bridge
+      //     rather than an ongoing survival — do not describe it as "still
+      //     alive with the pig kidney".
       narrative:
         "Transplanting organs between species is called [BLANK], and kidneys are a leading candidate because demand so far outstrips donation — over 90,000 people are on the waiting list in the US alone. Pigs are used because their organs are a workable [BLANK] and they can be bred for the purpose. The historic obstacle was immediate, violent rejection: the human immune system recognises pig sugars on the cells within minutes. [BLANK] editing removes those markers and adds human ones, with current donor pigs carrying around ten changes. After years of one-off compassionate-use cases, formal clinical [BLANK] began in 2025. The open questions now are how long the organs keep working and whether animal [BLANK] could cross species, so recipients are monitored intensively.",
       blanks: ["xenotransplantation", "size", "Gene", "trials", "viruses"],
