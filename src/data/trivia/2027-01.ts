@@ -111,9 +111,16 @@ export const january2027Trivia: Record<string, string> = {
     "\"Migraine\" is a worn-down version of the Greek hemikrania — half the skull. The name survived because the observation did: the pain really does tend to pick a side. The visual disturbances that precede some attacks were being drawn and described centuries before anyone could explain them.",
 
   // Tue · Tetanus
-  // VERIFY: Charles Bell's 1809 painting of opisthotonus
+  // VERIFIED 2026-12-30 — date confirmed, and one phrase tightened.
+  // Oil on canvas, Charles Bell (1774-1842), 1809, Royal College of Surgeons
+  // of Edinburgh. Art UK catalogues it as "The Wounded following the Battle of
+  // Corunna: Tetanus Following Gunshot Wounds", which is where the Corunna
+  // detail now in the text comes from. Bell worked it up from sketches he made
+  // rather than painting at the bedside, so "he painted it from life" was
+  // overstated and has been replaced. Do not confuse this with Bell's Waterloo
+  // drawings — those are 1815, six years later, and a different series.
   "2027-01-19":
-    "One of the most recognisable images in medicine is a painting of a soldier arched backwards in tetanic spasm, made in 1809 by Charles Bell — the same anatomist behind Bell's palsy. He painted it from life. The posture is so characteristic that the picture still appears in textbooks.",
+    "One of the most recognisable images in medicine is a painting of a soldier arched backwards in tetanic spasm, made in 1809 by Charles Bell — the same anatomist behind Bell's palsy. The man had been wounded at Corunna, and Bell worked the picture up from sketches he made of the dying. The posture is so characteristic that it still appears in textbooks.",
 
   // Wed · Spina Bifida
   // VERIFY: fetal surgery for myelomeningocele and the MOMS trial outcome
