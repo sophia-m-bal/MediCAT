@@ -4,6 +4,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/((?!assets/).*)", "destination": "/index.html" }
-  ]
+    { "source": "/((?!assets/|api/).*)", "destination": "/index.html" }
+  ],
+  "crons": [{ "path": "/api/keep-alive", "schedule": "0 7 * * *" }]
 }
