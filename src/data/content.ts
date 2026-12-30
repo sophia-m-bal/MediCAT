@@ -16,7 +16,7 @@
 //    stand-in case without downloading every month.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import type { MonthData } from "./types";
+import type { MonthData, PatientChart } from "./types";
 
 type Loader<T> = () => Promise<{ default: T }>;
 
@@ -28,6 +28,8 @@ export type MonthContent = {
   treatmentLab?: Loader<Record<string, unknown>>;
   management?: Loader<Record<string, unknown>>;
   pathologySorter?: Loader<Record<string, unknown>>;
+  /** Keyed by date. Only diagnose days have an entry — see PatientChart. */
+  patients?: Loader<Record<string, PatientChart>>;
   culture?: Loader<unknown>;        // month-level, not keyed by date
   medicalHistory?: Loader<unknown>; // month-level
   medicineGame?: Loader<unknown>;   // month-level
@@ -42,6 +44,7 @@ export const DATE_KEYED: ContentKind[] = [
   "treatmentLab",
   "management",
   "pathologySorter",
+  "patients",
 ];
 
 // ── The registry ─────────────────────────────────────────────────────────────
@@ -50,6 +53,7 @@ export const DATE_KEYED: ContentKind[] = [
 export const CONTENT: Record<string, MonthContent> = {
   "2026-08": {
     month:           () => import("./months/2026-08"),
+    patients:        () => import("./patients/2026-08"),
     trivia:          () => import("./trivia/2026-08"),
     treatmentLab:    () => import("./treatmentLab/2026-08"),
     management:      () => import("./management/2026-08"),
@@ -62,6 +66,7 @@ export const CONTENT: Record<string, MonthContent> = {
 
   "2026-09": {
     month:           () => import("./months/2026-09"),
+    patients:        () => import("./patients/2026-09"),
     trivia:          () => import("./trivia/2026-09"),
     pathologySorter: () => import("./pathologySorter/2026-09"),
     treatmentLab:    () => import("./treatmentLab/2026-09"),
@@ -72,6 +77,7 @@ export const CONTENT: Record<string, MonthContent> = {
 
   "2027-01": {
     month:           () => import("./months/2027-01"),
+    patients:        () => import("./patients/2027-01"),
     trivia:          () => import("./trivia/2027-01"),
     pathologySorter: () => import("./pathologySorter/2027-01"),
     treatmentLab:    () => import("./treatmentLab/2027-01"),

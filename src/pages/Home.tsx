@@ -31,6 +31,25 @@ const THEME = {
   accentText: "text-[#3D6E63]",
   accentBg: "bg-[#4C8378] hover:bg-[#3F6F66] text-white",
   accentBadge: "bg-[#4C8378]/15 text-[#3D6E63] border border-[#4C8378]/30",
+
+  // Clinical chart — the patient presentation reads as the screen a clinician
+  // works in: patient banner, label/value demographics, section tabs, findings
+  // table. Built in OUR palette on purpose; imitating a real vendor's interface
+  // would be a trade-dress problem for a product being pitched commercially.
+  // Tokens live here so the surface restyles from one place.
+  chartSurface: "bg-white",
+  chartBanner: "bg-[#F4F8F6]",
+  chartTabBar: "bg-[#FAFBFA]",
+  chartEdge: "#D8DEDA",          // hairline borders
+  chartRule: "#EDF1EF",          // row separators, lighter still
+  chartAccent: "#4C8378",
+  chartInk: "text-[#1F2D27]",
+  chartInkSoft: "text-[#7B8681]",
+  chartInkFaint: "text-[#9AA5A0]",
+  chartTag: "bg-[#E6EFEB] text-[#3D6E63]",
+  chartPending: "border border-[#C9A227]/40 bg-[#C9A227]/10 text-[#8A6D12]",
+  chartField: "bg-white",
+  chartPlaceholder: "placeholder-[#A9B2AC]",
 };
 const monthlyThemes = Array.from({ length: 12 }, () => THEME);
 
@@ -158,9 +177,31 @@ export default function Home() {
   );
 
   const dailyPool = daily?.pool ?? [];
-  const filteredDiseases = searchInput.length > 1
-    ? dailyPool.filter((d) => d.toLowerCase().includes(searchInput.toLowerCase()))
-    : [];
+  // Autocomplete behaves the way a search box is expected to: it answers from
+  // the FIRST character, and it matches the start of a name, not the middle.
+  //
+  // It used to wait for two characters and then use `includes`, which was wrong
+  // in both directions. One letter gave nothing at all, and once it did fire, a
+  // single letter matched anywhere in the string — "u" returned "Glaucoma" and
+  // "Concussion" and buried the entries actually beginning with U.
+  //
+  // Ranking: names starting with the query first, then names where a later WORD
+  // starts with it, so "kid" offers "Kidney Stones" before "Horseshoe Kidney".
+  // An entry matches on ANY of its terms — title or synonym — but only its
+  // canonical name is shown, so one answer never occupies two rows.
+  // Capped at 8 so the list can't grow tall enough to cover the chart notes.
+  const filteredDiseases = (() => {
+    const q = searchInput.trim().toLowerCase();
+    if (!q) return [];
+    const startsWith: string[] = [];
+    const wordStartsWith: string[] = [];
+    for (const item of dailyPool) {
+      if (item.terms.some((term) => term.startsWith(q))) startsWith.push(item.name);
+      else if (item.terms.some((term) => term.split(/[\s\-/(]+/).some((w) => w.startsWith(q))))
+        wordStartsWith.push(item.name);
+    }
+    return [...startsWith, ...wordStartsWith].slice(0, 8);
+  })();
 
   const handleGuess = (guess: string) => {
     submitGuess(guess);
@@ -418,29 +459,80 @@ export default function Home() {
 
       {screen === 'diagnosle' && (
         <div className="max-w-2xl mx-auto p-4 py-12 animate-[fadeIn_0.5s_ease-out]">
-          <div className={`rounded-[2.5rem] shadow-2xl overflow-hidden relative ${t.boxDark}`}>
-            
-            <div className="bg-black/20 px-5 py-5 sm:px-8 sm:py-6 border-b border-black/20 flex justify-between items-center gap-3">
-              <div>
-                <div className={`font-bold tracking-widest text-xs uppercase mb-1 ${t.boxDarkAccent}`}>Active Case File</div>
-                <h2 className="text-2xl font-black text-white">Patient Presentation</h2>
-              </div>
-              <div className={`font-mono text-sm px-3 py-1 rounded-full bg-black/20 ${t.boxDarkText}`}>
-                Attempt {guessResults.length}/{daily?.hintCount ?? 5}
-              </div>
+          {/* The case file is presented as a clinical chart: patient banner,
+              label/value demographics, section tabs, findings table. Built in
+              our own palette — deliberately NOT a copy of any vendor's UI. */}
+          <div className={`overflow-hidden rounded-lg border shadow-[0_10px_30px_-18px_rgba(32,48,42,.5)] ${t.chartSurface}`}
+               style={{ borderColor: t.chartEdge }}>
+
+            {/* Patient banner */}
+            <div className={`px-5 py-4 ${t.chartBanner}`} style={{ borderBottom: `3px solid ${t.chartAccent}` }}>
+              {daily?.patient ? (
+                <>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                    <span className={`text-lg font-bold ${t.chartInk}`}>{daily.patient.listed}</span>
+                    <span className={`rounded-sm px-2 py-0.5 font-mono text-[11px] font-semibold ${t.chartTag}`}>
+                      MRN {daily.patient.mrn}
+                    </span>
+                    <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${t.chartPending}`}>
+                      Undiagnosed
+                    </span>
+                    <span className={`ml-auto font-mono text-[11px] ${t.chartInkSoft}`}>
+                      Attempt {guessResults.length} / {daily?.hintCount ?? 5}
+                    </span>
+                  </div>
+                  <div className="mt-3 grid grid-cols-2 gap-x-5 gap-y-2 sm:grid-cols-4">
+                    {([
+                      ['Age', daily.patient.ageLabel],
+                      ['Sex', daily.patient.sexLabel],
+                      ['Height', `${daily.patient.heightCm} cm`],
+                      ['Weight', `${daily.patient.weightKg} kg`],
+                    ] as const).map(([label, value]) => (
+                      <div key={label}>
+                        <div className={`font-mono text-[9px] uppercase tracking-wider ${t.chartInkSoft}`}>{label}</div>
+                        <div className={`text-sm font-semibold ${t.chartInk}`}>{value}</div>
+                      </div>
+                    ))}
+                  </div>
+                  {daily.patient.note && (
+                    <p className={`mt-2.5 text-[12px] italic ${t.chartInkSoft}`}>{daily.patient.note}</p>
+                  )}
+                </>
+              ) : (
+                // Wellness days teach a concept, so there is no patient to band.
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className={`text-lg font-bold ${t.chartInk}`}>Today's Concept</span>
+                  <span className={`font-mono text-[11px] ${t.chartInkSoft}`}>
+                    Attempt {guessResults.length} / {daily?.hintCount ?? 5}
+                  </span>
+                </div>
+              )}
             </div>
 
-            <div className="p-5 sm:p-8 md:p-10">
-              
-              <div className="space-y-4 mb-10">
-                <h3 className={`text-sm font-bold uppercase tracking-widest ${t.boxDarkAccent}`}>Chart Notes:</h3>
-                <ul className="space-y-4 bg-black/20 p-6 rounded-2xl border border-black/10">
+            {/* Section tabs. Only the first is live; the rest name what the
+                other screens cover, so the chart reads as part of a record. */}
+            <div className={`flex border-b px-3 text-[13px] font-semibold ${t.chartTabBar}`} style={{ borderColor: t.chartEdge }}>
+              <div className="border-b-2 px-3 py-2.5" style={{ borderColor: t.chartAccent, color: t.chartAccent }}>
+                Presentation
+              </div>
+              {['Vitals', 'History', 'Orders'].map((label) => (
+                <div key={label} className={`px-3 py-2.5 ${t.chartInkFaint}`}>{label}</div>
+              ))}
+            </div>
+
+            <div className="px-5 py-4">
+
+              <div className="mb-6">
+                <h3 className={`mb-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] ${t.chartInkSoft}`}>Presenting findings</h3>
+                <ul>
                   {daily?.symptoms?.map((symp, i) => (
-                    <li key={i} className="flex items-start gap-4 text-lg text-white/90 font-light leading-relaxed">
-                      <span className={`font-black mt-1 ${t.boxDarkAccent}`}>{i + 1}.</span> {symp}
+                    <li key={i} className={`flex items-start gap-4 py-2.5 text-[14px] leading-relaxed last:border-0 ${t.chartInk}`}
+                        style={{ borderBottom: `1px solid ${t.chartRule}` }}>
+                      <span className={`mt-0.5 font-mono text-[11px] ${t.chartInkFaint}`}>{String(i + 1).padStart(2, '0')}</span>
+                      <span>{symp}</span>
                     </li>
                   )) || (
-                    <li className="text-white/50 italic">
+                    <li className={`py-3 italic ${t.chartInkSoft}`}>
                       {dailyLoading
                         ? 'Loading today’s case file…'
                         : notAuthored
@@ -455,29 +547,31 @@ export default function Home() {
               {guessResults.length > 0 && (
                 <div className="space-y-3 mb-8">
                   {guessResults.map((result, i) => (
-                    <div key={i} className={`h-14 w-full rounded-2xl flex items-center gap-3 px-6 font-bold text-lg transition-all duration-500 ${
+                    <div key={i} className={`flex items-center gap-2.5 rounded-sm border-l-[3px] px-4 py-2.5 text-[13px] transition-all duration-500 ${
                       result.correct
-                        ? 'bg-emerald-500/20 border-2 border-emerald-400 text-emerald-300 shadow-lg'
-                        : 'bg-red-950/30 border-2 border-red-900/50 text-red-400/80'
+                        ? 'border-emerald-700 bg-emerald-700/[.07]'
+                        : 'border-[#B4553F] bg-[#B4553F]/[.06]'
                     }`}>
-                      <span>{result.correct ? '✓' : '✗'}</span>
-                      {result.guess}
+                      <span className={`font-bold ${result.correct ? 'text-emerald-800' : 'text-[#8E4432]'}`}>
+                        {result.correct ? 'Confirmed' : 'Rejected'}
+                      </span>
+                      <span className={result.correct ? 'text-emerald-900' : 'text-[#6E554C] line-through'}>{result.guess}</span>
                     </div>
                   ))}
                 </div>
               )}
 
               {phase === 'guessing' && daily?.name && !notAuthored && (
-                <p className={`mb-3 text-sm font-semibold ${t.boxDarkText}`}>
+                <p className={`mb-3 text-sm font-semibold ${t.chartInkSoft}`}>
                   {(daily?.hintCount ?? 5) - guessResults.length} attempt{(daily?.hintCount ?? 5) - guessResults.length === 1 ? '' : 's'} left — start typing to search the database.
                 </p>
               )}
 
               {phase === 'guessing' ? (
                 (notAuthored || !daily?.name) ? (
-                <div className={`rounded-2xl p-6 text-center ${t.boxDark}`}>
-                  <p className="font-bold text-white">No case is scheduled for today yet.</p>
-                  <p className={`text-sm mt-1 ${t.boxDarkText}`}>Check back soon — or explore the rest of the clinic.</p>
+                <div className="rounded-lg p-6 text-center" style={{ border: `2px solid ${t.chartRule}` }}>
+                  <p className={`font-bold ${t.chartInk}`}>No case is scheduled for today yet.</p>
+                  <p className={`text-sm mt-1 ${t.chartInkSoft}`}>Check back soon — or explore the rest of the clinic.</p>
                   <button onClick={() => setScreen('hub')} className="mt-4 rounded-full px-6 py-2.5 font-bold text-[#20302A]" style={{ backgroundColor: '#D4AF37' }}>
                     Go to the Waiting Room →
                   </button>
@@ -490,16 +584,18 @@ export default function Home() {
                     onChange={(e) => setSearchInput(e.target.value)}
                     aria-label={isWellness ? "Search for today's health concept" : "Search for today's diagnosis"}
                     placeholder={isWellness ? 'Search database for the concept...' : 'Search database for diagnosis...'}
-                    className="w-full bg-black/20 border-2 border-black/30 rounded-2xl px-6 py-5 text-white placeholder-white/40 focus:border-[#D4AF37] transition-all text-lg font-medium shadow-inner"
+                    className={`w-full rounded-sm border px-4 py-2.5 text-[14px] transition-all focus:outline-none ${t.chartField} ${t.chartInk} ${t.chartPlaceholder}`}
+                    style={{ borderColor: t.chartEdge }}
                   />
                   
                   {filteredDiseases.length > 0 && (
-                    <div className={`absolute bottom-full left-0 w-full mb-2 max-h-56 overflow-y-auto border border-black/30 rounded-2xl shadow-2xl z-50 ${t.boxDark}`}>
+                    <div className={`absolute bottom-full left-0 w-full mb-1 max-h-56 overflow-y-auto border rounded-sm shadow-lg z-50 ${t.chartSurface}`} style={{ borderColor: t.chartEdge }}>
                       {filteredDiseases.map(d => (
                         <button
                           key={d}
                           onClick={() => handleGuess(d)}
-                          className="w-full text-left px-6 py-4 text-white/90 hover:bg-white/20 font-bold transition-colors border-b border-black/20 last:border-0"
+                          className={`w-full text-left px-4 py-2.5 text-[14px] font-semibold transition-colors last:border-0 hover:bg-black/[.03] ${t.chartInk}`}
+                          style={{ borderBottom: `1px solid ${t.chartRule}` }}
                         >
                           {d}
                         </button>
@@ -510,11 +606,11 @@ export default function Home() {
                 )
               ) : (
 
-                <div className="text-center p-8 bg-black/20 rounded-2xl border border-black/10 shadow-inner" role="status" aria-live="polite">
-                  <h3 className="text-2xl font-black text-white mb-3">
+                <div className="text-center p-8 rounded-lg" style={{ border: `2px solid ${t.chartRule}` }} role="status" aria-live="polite">
+                  <h3 className={`text-2xl font-black mb-3 ${t.chartInk}`}>
                     {solved ? (isWellness ? 'Got it.' : 'Diagnosis Confirmed.') : isWellness ? 'Concept Revealed.' : 'Patient File Closed.'}
                   </h3>
-                  <p className={`mb-6 ${t.boxDarkText}`}>
+                  <p className={`mb-6 ${t.chartInkSoft}`}>
                     {solved
                       ? isWellness
                         ? 'Nicely done. Complete the report to lock in your points.'
@@ -524,13 +620,13 @@ export default function Home() {
 
                   {solved && (
                     <div className="mb-6 flex flex-col items-center gap-1">
-                      <div className="inline-flex items-center gap-2 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 px-6 py-3">
-                        <span className="text-3xl font-black text-emerald-300">+{pointsEarned}</span>
-                        <span className="text-sm font-bold uppercase tracking-widest text-emerald-300/80">
+                      <div className="inline-flex items-center gap-2 rounded-lg bg-emerald-700/10 border border-emerald-700/40 px-6 py-3">
+                        <span className="text-3xl font-black text-emerald-900">+{pointsEarned}</span>
+                        <span className="text-sm font-bold uppercase tracking-widest text-emerald-900/70">
                           Point{pointsEarned === 1 ? '' : 's'} Today
                         </span>
                       </div>
-                      <p className={`text-xs italic ${t.boxDarkText}`}>
+                      <p className={`text-xs italic ${t.chartInkSoft}`}>
                         {isAccount
                           ? 'Banked to your lifetime Diagnostic Points.'
                           : 'Sign up to bank your points and build a streak.'}
@@ -570,7 +666,7 @@ export default function Home() {
                   <div className="mt-4">
                     <button
                       onClick={() => setScreen('hub')}
-                      className={`text-sm font-bold underline underline-offset-4 ${t.boxDarkAccent} hover:opacity-80`}
+                      className={`text-sm font-bold underline underline-offset-4 ${t.chartInkSoft} hover:opacity-80`}
                     >
                       Proceed to the Waiting Room →
                     </button>

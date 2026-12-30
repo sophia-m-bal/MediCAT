@@ -36,6 +36,35 @@ type DayCommon = {
   curriculumYear?: CurriculumYear;
 };
 
+/**
+ * The invented person whose chart the player reads, stored per date in
+ * src/data/patients/<month>.ts.
+ *
+ * SEX AND AGE ARE AUTHORED, never generated, because they can contradict the
+ * diagnosis. A prostate case cannot present as a woman; spina bifida does not
+ * first present at 68; colour vision deficiency is X-linked and lands on boys
+ * far more often. Getting that wrong would undermine the one thing the app is
+ * selling, so each one is a deliberate choice rather than a dice roll.
+ *
+ * Everything else — name, height, weight — is derived from the date by
+ * patientChart.ts. That keeps the files small and guarantees every player sees
+ * the same patient for the same case, on any device, with nothing stored.
+ *
+ * Only diagnose days have an entry. A wellness day teaches a concept, so there
+ * is no patient to put on the chart and the header simply doesn't render.
+ */
+export type PatientChart = {
+  sex: "F" | "M";
+  /** Age in whole years. 0 and 1 render as "infant" rather than "0 y". */
+  age: number;
+  /** Pins the name instead of letting the generator choose one. */
+  name?: string;
+  /** One short line under the demographics, e.g. "Brought in by a parent."
+   *  Use sparingly: the clues carry the case, not this. Must never narrow the
+   *  answer further than the five clues already do. */
+  note?: string;
+};
+
 export type DiagnoseDay = CaseFile & DayCommon & { mode: "diagnose" };
 export type WellnessDay = CaseFile & DayCommon & { mode: "wellness" };
 
