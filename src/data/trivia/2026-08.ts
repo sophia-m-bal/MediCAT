@@ -62,9 +62,19 @@ export const august2026Trivia: Record<string, string> = {
     "Birds and fish regrow their inner-ear hair cells after damage. Mammals lost that trick somewhere along the way, and working out why - and whether it can be switched back on - is an active field of research.",
 
   // Sun · Cochlear Implants
-  // VERIFY: Volta self-experiment, c. 1800, "boiling thick soup"
+  // VERIFIED + CORRECTED 2026-12-30 — the superlative was wrong.
+  // Was: "the first recorded instance of hearing produced by electricity."
+  // Volta's 1800 self-experiment is NOT the first. Benjamin Wilson, the English
+  // portraitist and electricity researcher, discharged a Leyden jar across a
+  // deaf woman's head in 1748 — "the first extra-auricular electrical
+  // stimulation", per Eshraghi/Mudry and the JAMA Otolaryngol retrospective
+  // "The Early History of the Cochlear Implant". Volta is still routinely
+  // credited as the first to evoke an auditory sensation with a battery, so the
+  // text now says "usually credited" rather than asserting a first outright.
+  // He also declined to repeat it, fearing a shock to the brain — that detail
+  // is from his own account and is better than the superlative was.
   "2026-08-09":
-    "Around 1800, Alessandro Volta wired his own battery to two metal rods and put them in his ears. He reported a jolt, then a sound like thick soup boiling - the first recorded instance of hearing produced by electricity.",
+    "Around 1800, Alessandro Volta wired his own battery to two metal rods and put them in his ears. He reported a jolt, then a sound like thick soup boiling, and was far too alarmed to try it twice. He is usually credited with the first electrically produced hearing, though an English painter had discharged a jar of static across a deaf woman's head fifty years earlier.",
 
   // Mon · Glaucoma
   // VERIFY: Greek glaukos = pale blue-grey gleam

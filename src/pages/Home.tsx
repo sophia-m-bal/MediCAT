@@ -226,9 +226,15 @@ export default function Home() {
               MediCAT.
             </h1>
 
+            {/* The audience is curious people, not medical students. The old
+                second line — "Test your knowledge ... build your expertise" —
+                presupposed expertise the visitor hasn't got, and read as a door
+                with a bouncer on it. The roleplay does the inviting instead:
+                "Shadow For the Day" works precisely because a shadow isn't
+                expected to know anything. Say what they'd actually DO. */}
             <p className={`mt-5 max-w-xl text-xl leading-relaxed md:text-2xl ${t.text} opacity-80`}>
               Your Daily Clinical Rotation.<br />
-              Test your knowledge, solve diagnostic puzzles, and build your expertise.
+              A new patient every day. Five clues, five guesses, no medical degree required.
             </p>
 
             <div className="mt-10 flex w-full flex-col items-center justify-center gap-4 sm:flex-row">
