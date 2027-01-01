@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useDaily } from '../hooks/useDaily';
 import { formatDate } from '../utils/dateUtils';
+import { revealedFindingCount } from '../utils/revealFindings';
 import { formatDateLong, todayISO, categoryForDate } from '../data/schedule';
 import { themeForMonth } from '../data/themes';
 import NarrativeReport from '../components/NarrativeReport';
@@ -174,6 +175,18 @@ export default function Home() {
     daily?.hintCount ?? 5,
     daily?.gameType ?? 'diagnose',
     daily?.accepts ?? []
+  );
+
+  // How many presenting findings the player has earned. The rule itself lives
+  // in revealFindings.ts, under test — see the note there for why.
+  //
+  // Do not render the withheld findings as hidden or blurred elements: text in
+  // the DOM is readable from view-source, which is not a puzzle so much as an
+  // invitation. They must not be in the markup at all until earned.
+  const revealedFindings = revealedFindingCount(
+    phase,
+    guessResults.length,
+    daily?.symptoms?.length ?? 0,
   );
 
   const dailyPool = daily?.pool ?? [];
@@ -531,7 +544,7 @@ export default function Home() {
               <div className="mb-6">
                 <h3 className={`mb-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] ${t.chartInkSoft}`}>Presenting findings</h3>
                 <ul>
-                  {daily?.symptoms?.map((symp, i) => (
+                  {daily?.symptoms?.slice(0, revealedFindings).map((symp, i) => (
                     <li key={i} className={`flex items-start gap-4 py-2.5 text-[14px] leading-relaxed last:border-0 ${t.chartInk}`}
                         style={{ borderBottom: `1px solid ${t.chartRule}` }}>
                       <span className={`mt-0.5 font-mono text-[11px] ${t.chartInkFaint}`}>{String(i + 1).padStart(2, '0')}</span>
@@ -546,6 +559,21 @@ export default function Home() {
                           : 'Waiting for attending physician notes...'}
                     </li>
                   )}
+                  {/* Placeholders for findings not yet released. These carry the
+                      row number and nothing else — never the finding text — so
+                      the chart reads as a partial record rather than a short
+                      one, and the player can see what is still to come. */}
+                  {daily?.symptoms?.slice(revealedFindings).map((_, k) => {
+                    const n = revealedFindings + k;
+                    return (
+                      <li key={`pending-${n}`}
+                          className={`flex items-start gap-4 py-2.5 text-[14px] leading-relaxed last:border-0 ${t.chartInkFaint}`}
+                          style={{ borderBottom: `1px solid ${t.chartRule}` }}>
+                        <span className="mt-0.5 font-mono text-[11px]">{String(n + 1).padStart(2, '0')}</span>
+                        <span className="italic">Pending — released with your next attempt</span>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
 
